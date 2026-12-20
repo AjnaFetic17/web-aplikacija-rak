@@ -33,13 +33,14 @@ if [ ! -x .venv/bin/python ]; then
     echo "== venv sa pip-om nije uspio, gledam zasto"
     rm -rf .venv
     "$PY" -m venv --without-pip .venv
-    if ./.venv/bin/python -m ensurepip --upgrade --default-pip; then
+    if ./.venv/bin/python -m ensurepip --upgrade --default-pip 2>&1 | tail -25; [ -x .venv/bin/pip ]; then
       echo "== pip dodat naknadno, nastavljam"
+    elif "$PY" -m pip install --python ./.venv/bin/python --upgrade pip 2>&1 | tail -10; [ -x .venv/bin/pip ]; then
+      echo "== pip ubacen sistemskim pip-om (zaobidjen ensurepip), nastavljam"
     else
       echo
-      echo "!! ensurepip pada unutar .venv-a. Najcesci uzrok je pip podesen da uvijek"
-      echo "   instalira u korisnicki folder (--user), sto se u venv-u ne moze."
-      echo "   Provjeri ovo i ukloni/zakomentarisi 'user = true':"
+      echo "!! pip se ne moze postaviti u .venv. Ispis iznad je prava greska."
+      echo "   Provjeri jos i ovo (pip podesen na --user se u venv-u ne moze):"
       for k in PIP_USER PIP_TARGET PIP_PREFIX PIP_REQUIRE_VIRTUALENV PYTHONHOME PYTHONPATH; do
         v=$(printenv "$k" 2>/dev/null) && echo "     $k=$v"
       done
