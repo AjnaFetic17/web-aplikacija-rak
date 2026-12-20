@@ -1,2 +1,2 @@
 node_modules/
-dist/
+# dist se NAMJERNO salje: server ga poslužuje, da Mac ne mora imati node
