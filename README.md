@@ -20,7 +20,7 @@ preuzimaju prijavljeni.
 ```bash
 brew install python@3.12 git gh
 gh auth login                      # jednom, GitHub nalog
-git clone https://github.com/AjnaFetic17/web-aplikacija-rak.git   # ~280 MB, demo snimci su unutra
+git clone https://github.com/AjnaFetic17/web-aplikacija-rak.git   # ~400 MB, demo snimci su unutra
 cd web-aplikacija-rak
 python3 preuzmi_modele.py          # modeli (~1,4 GB) + osjetljivi rezim (~1,6 GB)
 ./pokreni.command                  # napravi .venv, instalira pakete, digne server
@@ -80,8 +80,8 @@ MPS (Appleov GPU) se **ne** koristi: pragovi su provjereni na CPU i CUDA, na MPS
 | `demo/pluca/presjek_MALIGNO_LIDC-IDRI-0120_z149.png` | jedan presjek | Pluća → Jedan presjek |
 | `demo/pluca/presjek_benigno_LIDC-IDRI-0092_z212.png` | isto, benigno | isto |
 
-Svi primjeri su **u repou**, pa dolaze sa klonom i ne treba ih posebno preuzimati — zato je klon
-oko 280 MB. Najveći pojedinačni fajl je 38 MB.
+Svi primjeri su **u repou**, pa dolaze sa klonom i ne treba ih posebno preuzimati — zato klon
+zauzima oko 400 MB (274 MB snimaka u radnom stablu plus git historija). Najveći fajl je 38 MB.
 
 ---
 
