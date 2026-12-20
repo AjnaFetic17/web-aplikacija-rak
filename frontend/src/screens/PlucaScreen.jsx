@@ -19,7 +19,11 @@ const PNG_MODES = [
 const KORACI = ["Snimak", "Postavke", "Rezultat"];
 
 export default function PlucaScreen({ modeli, apiState }) {
-  const [input, setInput] = useState("ct");
+  // poslije osvjezavanja otvori onaj ulaz cija analiza se nastavlja (useAnalysis je pamti u sesiji)
+  const [input, setInput] = useState(() => {
+    try { return !sessionStorage.getItem("analiza:ct") && sessionStorage.getItem("analiza:pluca-presjek") ? "png" : "ct"; }
+    catch { return "ct"; }
+  });
   const [ctFile, setCtFile] = useState(null);
   const [pngFile, setPngFile] = useState(null);
   const [ctMode, setCtMode] = useState("standardni");
@@ -115,7 +119,7 @@ export default function PlucaScreen({ modeli, apiState }) {
       </div>
     );
   } else {
-    body = isCt ? <CtResult res={res} onNew={novo} /> : <PngResult res={res} url={url} onNew={novo} />;
+    body = isCt ? <CtResult res={res} onNew={novo} /> : <PngResult res={res} url={url || png(res.slike?.["presjek.png"])} onNew={novo} />;
   }
 
   const nod = res?.izvjestaj?.nodule || [];

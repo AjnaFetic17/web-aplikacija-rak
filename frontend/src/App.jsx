@@ -35,9 +35,14 @@ export default function App() {
     <div className="scr">
       <AppHeader domain={domain} onDomain={pick} apiState={apiState}
         device={health?.uredjaj === "cuda" ? "GPU" : "CPU"} />
-      {domain === "dojka"
-        ? <DojkaScreen health={health} modeli={modeli} apiState={apiState} />
-        : <PlucaScreen health={health} modeli={modeli} apiState={apiState} />}
+      {/* Oba ekrana ostaju ucitana i samo se sakrivaju: promjena taba ne smije izgubiti dodane
+          fajlove, postavke, analizu u toku ni rezultat (display: contents ne mijenja raspored). */}
+      <div style={{ display: domain === "dojka" ? "contents" : "none" }}>
+        <DojkaScreen health={health} modeli={modeli} apiState={apiState} />
+      </div>
+      <div style={{ display: domain === "pluca" ? "contents" : "none" }}>
+        <PlucaScreen health={health} modeli={modeli} apiState={apiState} />
+      </div>
     </div>
   );
 }

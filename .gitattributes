@@ -3,3 +3,4 @@
 *.pth binary
 *.dcm binary
 *.zip binary
+pokreni.bat text eol=crlf

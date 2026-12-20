@@ -278,7 +278,9 @@ class PngService:
         if arr is None:
             raise ValueError(f"{name}: slika se ne moze procitati (ocekuje se PNG ili JPG)")
         rep, vis, warn = self.P.analyze(arr, mode, self.dev)
-        return {"model": "PNG presjek (odvojeni): " + rep.pop("sistem"), **rep}, {"nalazi.png": b64png(vis)}, warn
+        # presjek.png = ucitani presjek bez oznaka, da interfejs moze prikazati rezultat i poslije osvjezavanja stranice
+        return ({"model": "PNG presjek (odvojeni): " + rep.pop("sistem"), **rep},
+                {"nalazi.png": b64png(vis), "presjek.png": b64png(arr)}, warn)
 
 
 def png_mal(P):
