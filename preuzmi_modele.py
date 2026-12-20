@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """
-preuzmi_modele.py — povuce modele (i demo snimke) iz priloga uz izdanje privatnog repoa.
+preuzmi_modele.py — povuce modele iz priloga uz izdanja privatnog repoa.
+(Demo snimci nisu ovdje: oni su u repou, u demo/.)
 
-    python3 preuzmi_modele.py             # modeli + demo
-    python3 preuzmi_modele.py --sta modeli
+    python3 preuzmi_modele.py             # sve: osnovni modeli + blago osjetljivi rezim
+    python3 preuzmi_modele.py --sta modeli      # samo ono bez cega aplikacija ne radi (~1,4 GB)
+    python3 preuzmi_modele.py --sta osjetljivi  # samo cetiri modela za rezim "blago osjetljivi"
     python3 preuzmi_modele.py --provjeri  # samo provjeri sta nedostaje, nista ne preuzima
 
 Trazi GitHub CLI (`gh`) i prijavu (`gh auth login`) jer je repo privatan.
@@ -51,13 +53,13 @@ def gh_ok():
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("--sta", choices=["modeli", "demo", "sve"], default="sve")
-    a.add_argument("--tag", default=MAN["izdanje"])
+    a.add_argument("--sta", choices=["modeli", "osjetljivi", "sve"], default="sve")
+    a.add_argument("--tag", default=None, help="preuzmi sve iz ovog izdanja umjesto iz onog u modeli.json")
     a.add_argument("--provjeri", action="store_true")
     a = a.parse_args()
 
     stavke = (MAN["fajlovi"] if a.sta in ("modeli", "sve") else []) + \
-             (MAN.get("demo", []) if a.sta in ("demo", "sve") else [])
+             (MAN.get("osjetljivi", []) if a.sta in ("osjetljivi", "sve") else [])
     treba = [s for s in stavke if not u_redu(s)]
     mb = sum(s["bajtova"] for s in treba) / 1e6
     print(f"{len(stavke)} fajlova u spisku, nedostaje {len(treba)} ({mb:.0f} MB)")
@@ -71,7 +73,8 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         for i, s in enumerate(treba, 1):
             print(f"[{i}/{len(treba)}] {s['prilog']}  ({s['bajtova']/1e6:.0f} MB)")
-            subprocess.run(["gh", "release", "download", a.tag, "--repo", slug,
+            tag = a.tag or s.get("izdanje", MAN["izdanje"])
+            subprocess.run(["gh", "release", "download", tag, "--repo", slug,
                             "--pattern", s["prilog"], "--dir", td, "--clobber"], check=True)
             tmp = Path(td) / s["prilog"]
             if tmp.stat().st_size != s["bajtova"]:

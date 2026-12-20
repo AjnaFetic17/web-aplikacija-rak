@@ -20,9 +20,9 @@ preuzimaju prijavljeni.
 ```bash
 brew install python@3.12 git gh
 gh auth login                      # jednom, GitHub nalog
-git clone https://github.com/<korisnik>/<repo>.git
-cd <repo>
-python3 preuzmi_modele.py          # modeli (~1,4 GB) + demo snimci (~274 MB)
+git clone https://github.com/AjnaFetic17/web-aplikacija-rak.git   # ~280 MB, demo snimci su unutra
+cd web-aplikacija-rak
+python3 preuzmi_modele.py          # modeli (~1,4 GB) + osjetljivi rezim (~1,6 GB)
 ./pokreni.command                  # napravi .venv, instalira pakete, digne server
 ```
 
@@ -80,8 +80,8 @@ MPS (Appleov GPU) se **ne** koristi: pragovi su provjereni na CPU i CUDA, na MPS
 | `demo/pluca/presjek_MALIGNO_LIDC-IDRI-0120_z149.png` | jedan presjek | Pluća → Jedan presjek |
 | `demo/pluca/presjek_benigno_LIDC-IDRI-0092_z212.png` | isto, benigno | isto |
 
-Velike snimke (DICOM mamografije i CT zip-ovi) ne stoje u gitu nego među prilozima uz izdanje;
-`preuzmi_modele.py` ih spusti na mjesto. PNG presjeci su mali pa su u repou.
+Svi primjeri su **u repou**, pa dolaze sa klonom i ne treba ih posebno preuzimati — zato je klon
+oko 280 MB. Najveći pojedinačni fajl je 38 MB.
 
 ---
 
@@ -116,8 +116,15 @@ npm run build                                   # osvježi frontend/dist koji se
 
 ## Modeli
 
-`preuzmi_modele.py` povlači 14 fajlova (~1,4 GB) iz priloga uz izdanje `modeli-v1` ovog repoa i
-provjerava sha256 svakog. Već preuzeti se preskaču, pa se prekinuto preuzimanje nastavlja.
+`preuzmi_modele.py` povlači priloge uz izdanja ovog repoa i provjerava sha256 svakog. Već preuzeti
+se preskaču, pa se prekinuto preuzimanje nastavlja.
+
+| Grupa | Izdanje | Veličina | Čemu služi |
+|---|---|---|---|
+| `--sta modeli` | `modeli-v1` | ~1,4 GB | bez ovoga aplikacija ne radi |
+| `--sta osjetljivi` | `modeli-v2` | ~1,6 GB | režim „Blago osjetljivi" za mase |
+
+Bez argumenta skripta povlači obje grupe (~3,0 GB). Demo snimci nisu među prilozima — oni su u repou.
 
 | Sistem | Model |
 |---|---|
@@ -126,15 +133,25 @@ provjerava sha256 svakog. Već preuzeti se preskaču, pa se prekinuto preuzimanj
 | CT pluća | detektor `det3d_v3` + faza 2 `fpr3d_u48/u32/u32s3` (`fpr_union`) |
 | CT, malignost | `malig3d` + `malig2d/ct_v4` (kombinacija v5) |
 | Presjek pluća (PNG) | `png_det/det_best` + `png_det2/fpr_best`, malignost `malig2d/png_v4` |
+| Mamografija, mase — blago osjetljivi | + `patch_mass_neg`, `patch_mass_r34_c`, `patch_mass_r50b`, `candcls/cls_v2_best` |
 
 Uz njih ide i ImageNet ResNet34 iz torchvision keša (`.torch/`), da prvo pokretanje radi bez interneta.
 
-**Režim „Blago osjetljivi" za mase nije u ovom paketu** — traži još četiri modela (oko 1 GB) i na CPU
-je oko 2 min sporiji po snimku. Aplikacija to vidi preko `/api/health` i ne nudi ga; sve ostalo radi.
+### Režim „Blago osjetljivi" za mase
+
+Uz standardne modele faze 1 koriste se još tri (`patch_mass_neg`, `patch_mass_r34_c`,
+`patch_mass_r50b`); njihova maksimalna mapa daje dodatne kandidate, a klasifikator kandidata
+(`candcls/cls_v2_best`) propušta do dva koja nisu u okviru standardnog kandidata. Na CBIS testu
+**83,7 % pronađenih masa i Dice 0,515**, naspram 82,4 % / 0,527 u standardnom režimu.
+
+Košta ~1,6 GB i oko 2 min više po snimku na CPU, a granični kandidati mogu ispasti drugačije nego na
+GPU, gdje je režim provjeren. Zato je u zasebnoj grupi: ako ta četiri fajla nisu preuzeta, aplikacija
+to vidi preko `/api/health` i režim ne nudi — sve ostalo radi normalno.
 
 ### Provjera bez preuzimanja
 
 ```bash
-python3 preuzmi_modele.py --provjeri        # ispiše šta nedostaje
+python3 preuzmi_modele.py --provjeri                  # ispiše šta nedostaje
+python3 preuzmi_modele.py --sta osjetljivi --provjeri # samo za osjetljivi režim
 curl -s http://127.0.0.1:5000/api/health    # koji su sistemi spremni
 ```

@@ -1,9 +1,7 @@
-# modeli i veliki demo snimci: idu kao prilozi uz izdanje (preuzmi_modele.py)
+# modeli idu kao prilozi uz izdanje (preuzmi_modele.py); demo snimci su u repou
 *.pth
 _prilozi/
 .torch/
-demo/dojka/
-demo/pluca/*.zip
 
 # okruzenje i smece
 .venv/

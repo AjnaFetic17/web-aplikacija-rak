@@ -1,6 +1,6 @@
 {
  "izdanje": "modeli-v1",
- "napomena": "Prilozi uz izdanje privatnog repoa; preuzima ih preuzmi_modele.sh.",
+ "napomena": "Prilozi uz izdanja privatnog repoa; preuzima ih preuzmi_modele.py. Demo snimci nisu ovdje — oni su u repou, u demo/.",
  "fajlovi": [
   {
    "prilog": "runs__patch_mass_cosema__best_model.pth",
@@ -88,66 +88,34 @@
    "napomena": "ImageNet ResNet34 iz torchvision keša; da prvo pokretanje radi bez interneta"
   }
  ],
- "demo": [
+ "osjetljivi": [
   {
-   "prilog": "demo__dojka__01_mase_MALIGNO_P_00066_lijeva__P_00066_LEFT_CC.dcm",
-   "putanja": "demo/dojka/01_mase_MALIGNO_P_00066_lijeva/P_00066_LEFT_CC.dcm",
-   "bajtova": 18545050,
-   "sha256": "2e08478b003877f29ce3343a616e4279eeb7591c9467fc1b13260b482cd1101a"
+   "prilog": "runs__patch_mass_neg__best_model.pth",
+   "putanja": "runs/patch_mass_neg/best_model.pth",
+   "bajtova": 315986267,
+   "sha256": "d688d5b81e7eacaf74bb241c36dbe9dd1cb8699776e73b90bcacbc19c8095d30",
+   "izdanje": "modeli-v2"
   },
   {
-   "prilog": "demo__dojka__01_mase_MALIGNO_P_00066_lijeva__P_00066_LEFT_MLO.dcm",
-   "putanja": "demo/dojka/01_mase_MALIGNO_P_00066_lijeva/P_00066_LEFT_MLO.dcm",
-   "bajtova": 24063222,
-   "sha256": "3456ecf65cf8d736b7ed5ca8ea4bce8e1cc7aaa88a6a95c40765752b5f42bf92"
+   "prilog": "runs__patch_mass_r34_c__best_model.pth",
+   "putanja": "runs/patch_mass_r34_c/best_model.pth",
+   "bajtova": 315986267,
+   "sha256": "9aeeb9bfa8fa8aade0b43b9cce410d4302bd5eb0fb327ed5ebab15a60e18f956",
+   "izdanje": "modeli-v2"
   },
   {
-   "prilog": "demo__dojka__02_mase_benigno_P_00433_lijeva__P_00433_LEFT_CC.dcm",
-   "putanja": "demo/dojka/02_mase_benigno_P_00433_lijeva/P_00433_LEFT_CC.dcm",
-   "bajtova": 26227264,
-   "sha256": "83dd53f2ebe41b4961faaf3a1b2034f59620c5e7ba79061e54d2f0bf1ce9272f"
+   "prilog": "runs__patch_mass_r50b__best_model.pth",
+   "putanja": "runs/patch_mass_r50b/best_model.pth",
+   "bajtova": 895255194,
+   "sha256": "b2679ad83c17dff04a4bf0c9733a53472393a4db350785f03bd55bc900af98eb",
+   "izdanje": "modeli-v2"
   },
   {
-   "prilog": "demo__dojka__02_mase_benigno_P_00433_lijeva__P_00433_LEFT_MLO.dcm",
-   "putanja": "demo/dojka/02_mase_benigno_P_00433_lijeva/P_00433_LEFT_MLO.dcm",
-   "bajtova": 25133890,
-   "sha256": "b4e691aa076dc68921f3bdc875b612ce89cf3fdba81e5ca987342c1aa56c0f59"
-  },
-  {
-   "prilog": "demo__dojka__03_kalcifikacije_MALIGNO_P_01390_desna__P_01390_RIGHT_CC.dcm",
-   "putanja": "demo/dojka/03_kalcifikacije_MALIGNO_P_01390_desna/P_01390_RIGHT_CC.dcm",
-   "bajtova": 25416658,
-   "sha256": "edf5604c4a2c4cc055cfb3752e7a443972aff0dc0632cab9816496b4f66ce538"
-  },
-  {
-   "prilog": "demo__dojka__03_kalcifikacije_MALIGNO_P_01390_desna__P_01390_RIGHT_MLO.dcm",
-   "putanja": "demo/dojka/03_kalcifikacije_MALIGNO_P_01390_desna/P_01390_RIGHT_MLO.dcm",
-   "bajtova": 25000022,
-   "sha256": "67e574b740eebaa47b375a963c39761970a87f52863ea3e8147caf98afe7ff5e"
-  },
-  {
-   "prilog": "demo__dojka__04_kalcifikacije_benigno_P_01882_lijeva__P_01882_LEFT_CC.dcm",
-   "putanja": "demo/dojka/04_kalcifikacije_benigno_P_01882_lijeva/P_01882_LEFT_CC.dcm",
-   "bajtova": 25982528,
-   "sha256": "99daeb858492f9e7b6a6309f923a3559d22f35f9d2578f81de09b8fef1992a95"
-  },
-  {
-   "prilog": "demo__dojka__04_kalcifikacije_benigno_P_01882_lijeva__P_01882_LEFT_MLO.dcm",
-   "putanja": "demo/dojka/04_kalcifikacije_benigno_P_01882_lijeva/P_01882_LEFT_MLO.dcm",
-   "bajtova": 27556930,
-   "sha256": "b007ac9d2083dab9bf5d2483bfa43169cac590cb40031ae476721a90108fcbff"
-  },
-  {
-   "prilog": "demo__pluca__ct_serija_benigno_LIDC-IDRI-0747.zip",
-   "putanja": "demo/pluca/ct_serija_benigno_LIDC-IDRI-0747.zip",
-   "bajtova": 38301748,
-   "sha256": "36031ded57c67e39267bf576d9cd412d1c00391cd92937c93438222b07b19ffc"
-  },
-  {
-   "prilog": "demo__pluca__ct_serija_MALIGNO_LIDC-IDRI-0337.zip",
-   "putanja": "demo/pluca/ct_serija_MALIGNO_LIDC-IDRI-0337.zip",
-   "bajtova": 37643965,
-   "sha256": "858754c6c0204fe1ba1d6088f88b98370c567c575f0c3a459a5d43a5f7223ea6"
+   "prilog": "runs__candcls__cls_v2_best.pth",
+   "putanja": "runs/candcls/cls_v2_best.pth",
+   "bajtova": 85281846,
+   "sha256": "d69cf0b3ae6053289ea9f303e16da39df8284194edc68b53518202a2a0b0ccbe",
+   "izdanje": "modeli-v2"
   }
  ]
 }
