@@ -4,11 +4,18 @@ set -e
 cd "$(dirname "$0")"
 
 PY=${PY:-python3}
-if [ ! -d .venv ]; then
-  echo "== pravim .venv (prvi put, traje par minuta)"
+if [ ! -x .venv/bin/python ]; then
+  echo "== pravim .venv"
   "$PY" -m venv .venv
+fi
+
+# Paketi se provjeravaju svaki put: .venv zna postojati a biti prazan (prekinuta ili pala instalacija).
+if ! ./.venv/bin/python -c "import flask, numpy, cv2, torch, torchvision, pydicom, scipy, pandas" 2>/dev/null; then
+  echo "== instaliram pakete (prvi put, traje par minuta)"
   ./.venv/bin/pip install --upgrade pip
   ./.venv/bin/pip install -r requirements.txt
+  ./.venv/bin/python -c "import flask, numpy, cv2, torch, torchvision, pydicom, scipy, pandas" || {
+    echo "!! paketi se i dalje ne mogu uvesti — pogledaj greske iznad"; exit 1; }
 fi
 
 echo "== provjera modela"
