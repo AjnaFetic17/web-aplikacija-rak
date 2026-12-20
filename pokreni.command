@@ -28,13 +28,27 @@ if [ ! -x .venv/bin/python ]; then
     exit 1; }
   echo "== pravim .venv na $PY ($(verzija "$PY"))"
   if ! "$PY" -m venv .venv; then
-    # venv krije pravu gresku iz ensurepip-a; ovdje je pokazujemo.
-    echo "!! pravljenje .venv-a nije uspjelo. Prava greska iz ensurepip-a:"
-    "$PY" -m ensurepip --version || true
+    # venv krije gresku iz ensurepip-a, a ensurepip pada UNUTAR venv-a (ne na sistemskom pythonu).
+    # Zato venv pravimo bez pip-a i pustamo ensurepip da sam ispise sta mu smeta.
+    echo "== venv sa pip-om nije uspio, gledam zasto"
     rm -rf .venv
-    echo "   Najcesce je u pitanju nepotpuna brew instalacija Pythona. Pokusaj:"
-    echo "       brew reinstall python@3.12"
-    exit 1
+    "$PY" -m venv --without-pip .venv
+    if ./.venv/bin/python -m ensurepip --upgrade --default-pip; then
+      echo "== pip dodat naknadno, nastavljam"
+    else
+      echo
+      echo "!! ensurepip pada unutar .venv-a. Najcesci uzrok je pip podesen da uvijek"
+      echo "   instalira u korisnicki folder (--user), sto se u venv-u ne moze."
+      echo "   Provjeri ovo i ukloni/zakomentarisi 'user = true':"
+      for k in PIP_USER PIP_TARGET PIP_PREFIX PIP_REQUIRE_VIRTUALENV PYTHONHOME PYTHONPATH; do
+        v=$(printenv "$k" 2>/dev/null) && echo "     $k=$v"
+      done
+      for p in "$HOME/.config/pip/pip.conf" "$HOME/Library/Application Support/pip/pip.conf" "$HOME/.pip/pip.conf"; do
+        [ -f "$p" ] && { echo "     $p:"; sed 's/^/       /' "$p"; }
+      done
+      rm -rf .venv
+      exit 1
+    fi
   fi
 fi
 
