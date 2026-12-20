@@ -27,7 +27,15 @@ if [ ! -x .venv/bin/python ]; then
     echo "   Instaliraj ga pa pokreni ponovo:   brew install python@3.12"
     exit 1; }
   echo "== pravim .venv na $PY ($(verzija "$PY"))"
-  "$PY" -m venv .venv
+  if ! "$PY" -m venv .venv; then
+    # venv krije pravu gresku iz ensurepip-a; ovdje je pokazujemo.
+    echo "!! pravljenje .venv-a nije uspjelo. Prava greska iz ensurepip-a:"
+    "$PY" -m ensurepip --version || true
+    rm -rf .venv
+    echo "   Najcesce je u pitanju nepotpuna brew instalacija Pythona. Pokusaj:"
+    echo "       brew reinstall python@3.12"
+    exit 1
+  fi
 fi
 
 # Paketi se provjeravaju svaki put: .venv zna postojati a biti prazan (prekinuta ili pala instalacija).
