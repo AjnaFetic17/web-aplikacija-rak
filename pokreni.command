@@ -3,9 +3,30 @@
 set -e
 cd "$(dirname "$0")"
 
-PY=${PY:-python3}
+# Verzije paketa u requirements.txt su one na kojima su mjereni rezultati i imaju gotove pakete
+# (wheel) samo za Python 3.11 i 3.12. Na 3.13 pip pokusava da gradi scipy/numpy iz izvora i pada.
+verzija() { "$1" -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null; }
+nadji_py() {
+  for c in ${PY:-} python3.12 python3.11 python3; do
+    command -v "$c" >/dev/null 2>&1 || continue
+    case "$(verzija "$c")" in 3.11|3.12) echo "$c"; return 0;; esac
+  done
+  return 1
+}
+
+if [ -x .venv/bin/python ]; then
+  case "$(verzija ./.venv/bin/python)" in
+    3.11|3.12) ;;
+    *) echo "== .venv je na Pythonu $(verzija ./.venv/bin/python), pravim ga ponovo"; rm -rf .venv;;
+  esac
+fi
+
 if [ ! -x .venv/bin/python ]; then
-  echo "== pravim .venv"
+  PY=$(nadji_py) || {
+    echo "!! Treba Python 3.11 ili 3.12 (nadjeno: $(verzija python3 || echo nista))."
+    echo "   Instaliraj ga pa pokreni ponovo:   brew install python@3.12"
+    exit 1; }
+  echo "== pravim .venv na $PY ($(verzija "$PY"))"
   "$PY" -m venv .venv
 fi
 

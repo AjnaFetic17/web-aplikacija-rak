@@ -17,6 +17,11 @@ Ovo je samostalna kopija aplikacije iz projekta `AjnaTest/Unet-2-vrste-raka-2025
 Treba: **Python 3.11 ili 3.12**, **git**, i **GitHub CLI** (`gh`) jer je repo privatan pa se modeli
 preuzimaju prijavljeni.
 
+> Python **3.13 ne radi**. Verzije paketa u `requirements.txt` su one na kojima su mjereni rezultati
+> u radu, a za 3.13 nemaju gotove pakete (wheel) — pip bi pokušao da gradi `scipy` i `numpy` iz
+> izvora i pao bi na `metadata-generation-failed`. `pokreni.command` sam bira `python3.12` ili
+> `python3.11` ako postoje, i odbija da nastavi ako ne postoje.
+
 ```bash
 brew install python@3.12 git gh
 gh auth login                      # jednom, GitHub nalog
@@ -38,7 +43,7 @@ chmod +x pokreni.command && ./pokreni.command
 ### Ručno, bez skripte
 
 ```bash
-python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
+python3.12 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
 export TORCH_HOME="$PWD/.torch"
 ./.venv/bin/python -B backend/api_server.py --port 5000
 ```
