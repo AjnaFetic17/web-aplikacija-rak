@@ -1,0 +1,60 @@
+{
+ "pravilo": "max plafon na val uz <= 30 kand/presjek; razlika < 0.005 -> manje kandidata",
+ "postavke": {
+  "A_lo0.2": {
+   "plafon": 0.9082969432314411,
+   "kand_po_presjeku": 2.840092699884125,
+   "cpm_samo_detektor": 0.7561863173216885,
+   "lo": 0.2,
+   "lmax": null,
+   "flip": false
+  },
+  "B_lo0.1": {
+   "plafon": 0.9082969432314411,
+   "kand_po_presjeku": 2.9658169177288527,
+   "cpm_samo_detektor": 0.7561863173216885,
+   "lo": 0.1,
+   "lmax": null,
+   "flip": false
+  },
+  "C_lo0.05": {
+   "plafon": 0.9082969432314411,
+   "kand_po_presjeku": 3.0758980301274623,
+   "cpm_samo_detektor": 0.7561863173216885,
+   "lo": 0.05,
+   "lmax": null,
+   "flip": false
+  },
+  "D_lo0.2+max0.02": {
+   "plafon": 0.9126637554585153,
+   "kand_po_presjeku": 3.887601390498262,
+   "cpm_samo_detektor": 0.7459970887918487,
+   "lo": 0.2,
+   "lmax": 0.02,
+   "flip": false
+  },
+  "E_D+flip": {
+   "plafon": 0.9432314410480349,
+   "kand_po_presjeku": 5.708574739281576,
+   "cpm_samo_detektor": 0.7714701601164483,
+   "lo": 0.2,
+   "lmax": 0.02,
+   "flip": true
+  },
+  "F_lo0.05+max0.02+flip": {
+   "plafon": 0.9432314410480349,
+   "kand_po_presjeku": 5.696987253765933,
+   "cpm_samo_detektor": 0.7714701601164483,
+   "lo": 0.05,
+   "lmax": 0.02,
+   "flip": true
+  }
+ },
+ "izbor(val)": "F_lo0.05+max0.02+flip",
+ "cfg": {
+  "lo": 0.05,
+  "lmax": 0.02,
+  "flip": true
+ },
+ "val_presjeka": 1726
+}

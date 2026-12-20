@@ -1,0 +1,153 @@
+{
+ "izdanje": "modeli-v1",
+ "napomena": "Prilozi uz izdanje privatnog repoa; preuzima ih preuzmi_modele.sh.",
+ "fajlovi": [
+  {
+   "prilog": "runs__patch_mass_cosema__best_model.pth",
+   "putanja": "runs/patch_mass_cosema/best_model.pth",
+   "bajtova": 315986331,
+   "sha256": "b638f6e50454c736424bfa0096ad9c01351b05281bca2d9fa3a07c3a7be5744c"
+  },
+  {
+   "prilog": "runs__stage2_mass_v2__best_model.pth",
+   "putanja": "runs/stage2_mass_v2/best_model.pth",
+   "bajtova": 105412575,
+   "sha256": "496c547e5aee4b557703a27d8debc9e5996b1adfdce22e4b3056424fab868fc7"
+  },
+  {
+   "prilog": "runs__patch_calc__best_model.pth",
+   "putanja": "runs/patch_calc/best_model.pth",
+   "bajtova": 315986011,
+   "sha256": "f4f88ffa30a1adde25da6a71cfc89745a3e06de2c338c62266820197e8dba167"
+  },
+  {
+   "prilog": "runs__stage2_calc_v4_40ep__best_model.pth",
+   "putanja": "runs/stage2_calc_v4_40ep/best_model.pth",
+   "bajtova": 105437471,
+   "sha256": "95c2287ca76ef51ac4ff3244f2dbb8ce27ec44155b700a33a49f99739975f071"
+  },
+  {
+   "prilog": "backend__lidc__runs__det3d_v3__best.pth",
+   "putanja": "backend/lidc/runs/det3d_v3/best.pth",
+   "bajtova": 41811367,
+   "sha256": "630b3ba5a79c325c6e810ed450b954e9bdc5c045b2f98f8c871a8e0be5667f9b"
+  },
+  {
+   "prilog": "backend__lidc__runs__fpr3d_u48__best.pth",
+   "putanja": "backend/lidc/runs/fpr3d_u48/best.pth",
+   "bajtova": 14743328,
+   "sha256": "16958f847cb593dea7aca6b4507c4464ca38639a6c414c06f29999f14b0e5ab6"
+  },
+  {
+   "prilog": "backend__lidc__runs__fpr3d_u32__best.pth",
+   "putanja": "backend/lidc/runs/fpr3d_u32/best.pth",
+   "bajtova": 14743328,
+   "sha256": "aa8adc77e5fe311f80ad2ae1c5beeed57a107ff740e3577465c4a3270fc0908b"
+  },
+  {
+   "prilog": "backend__lidc__runs__fpr3d_u32s3__best.pth",
+   "putanja": "backend/lidc/runs/fpr3d_u32s3/best.pth",
+   "bajtova": 14743328,
+   "sha256": "e73eb035d3833de5ad0dce16fc3712814a8acbf5bdcf6041a20ea8478845dc51"
+  },
+  {
+   "prilog": "backend__lidc__runs__malig3d__best.pth",
+   "putanja": "backend/lidc/runs/malig3d/best.pth",
+   "bajtova": 14743328,
+   "sha256": "55f34e3808ac66a661566970f1fdf53f96a54d4242d5151e5e24e7fbcf3abd84"
+  },
+  {
+   "prilog": "backend__lidc__runs__malig2d__ct_v4_best.pth",
+   "putanja": "backend/lidc/runs/malig2d/ct_v4_best.pth",
+   "bajtova": 85281624,
+   "sha256": "45b37fd3ed8ca15d9abe8b9d1fc831ff8adc8a6b4f6c55a0e06ebbd44fabe619"
+  },
+  {
+   "prilog": "backend__lidc__runs__malig2d__png_v4_best.pth",
+   "putanja": "backend/lidc/runs/malig2d/png_v4_best.pth",
+   "bajtova": 85281846,
+   "sha256": "438385748b45d80a5159b55a05073625c83d5c0f4e73e11fffcf503e3d401d40"
+  },
+  {
+   "prilog": "backend__lidc__runs__png_det__det_best.pth",
+   "putanja": "backend/lidc/runs/png_det/det_best.pth",
+   "bajtova": 104898965,
+   "sha256": "957f875fa40c0ab77afb6cbafc5749ad48831f476c6b65d01cefd7551411dced"
+  },
+  {
+   "prilog": "backend__lidc__runs__png_det2__fpr_best.pth",
+   "putanja": "backend/lidc/runs/png_det2/fpr_best.pth",
+   "bajtova": 85281372,
+   "sha256": "f44a4c2afcea583abef7dce2c7fd61384c937370f7bfa962f5a08b8a1cdb8372"
+  },
+  {
+   "prilog": "torch__resnet34-b627a593.pth",
+   "putanja": ".torch/hub/checkpoints/resnet34-b627a593.pth",
+   "bajtova": 87319819,
+   "sha256": "b627a593bcbe140c234610266fe4f8ae95ea42fc881d091c9b6052e6b1d0590f",
+   "napomena": "ImageNet ResNet34 iz torchvision keša; da prvo pokretanje radi bez interneta"
+  }
+ ],
+ "demo": [
+  {
+   "prilog": "demo__dojka__01_mase_MALIGNO_P_00066_lijeva__P_00066_LEFT_CC.dcm",
+   "putanja": "demo/dojka/01_mase_MALIGNO_P_00066_lijeva/P_00066_LEFT_CC.dcm",
+   "bajtova": 18545050,
+   "sha256": "2e08478b003877f29ce3343a616e4279eeb7591c9467fc1b13260b482cd1101a"
+  },
+  {
+   "prilog": "demo__dojka__01_mase_MALIGNO_P_00066_lijeva__P_00066_LEFT_MLO.dcm",
+   "putanja": "demo/dojka/01_mase_MALIGNO_P_00066_lijeva/P_00066_LEFT_MLO.dcm",
+   "bajtova": 24063222,
+   "sha256": "3456ecf65cf8d736b7ed5ca8ea4bce8e1cc7aaa88a6a95c40765752b5f42bf92"
+  },
+  {
+   "prilog": "demo__dojka__02_mase_benigno_P_00433_lijeva__P_00433_LEFT_CC.dcm",
+   "putanja": "demo/dojka/02_mase_benigno_P_00433_lijeva/P_00433_LEFT_CC.dcm",
+   "bajtova": 26227264,
+   "sha256": "83dd53f2ebe41b4961faaf3a1b2034f59620c5e7ba79061e54d2f0bf1ce9272f"
+  },
+  {
+   "prilog": "demo__dojka__02_mase_benigno_P_00433_lijeva__P_00433_LEFT_MLO.dcm",
+   "putanja": "demo/dojka/02_mase_benigno_P_00433_lijeva/P_00433_LEFT_MLO.dcm",
+   "bajtova": 25133890,
+   "sha256": "b4e691aa076dc68921f3bdc875b612ce89cf3fdba81e5ca987342c1aa56c0f59"
+  },
+  {
+   "prilog": "demo__dojka__03_kalcifikacije_MALIGNO_P_01390_desna__P_01390_RIGHT_CC.dcm",
+   "putanja": "demo/dojka/03_kalcifikacije_MALIGNO_P_01390_desna/P_01390_RIGHT_CC.dcm",
+   "bajtova": 25416658,
+   "sha256": "edf5604c4a2c4cc055cfb3752e7a443972aff0dc0632cab9816496b4f66ce538"
+  },
+  {
+   "prilog": "demo__dojka__03_kalcifikacije_MALIGNO_P_01390_desna__P_01390_RIGHT_MLO.dcm",
+   "putanja": "demo/dojka/03_kalcifikacije_MALIGNO_P_01390_desna/P_01390_RIGHT_MLO.dcm",
+   "bajtova": 25000022,
+   "sha256": "67e574b740eebaa47b375a963c39761970a87f52863ea3e8147caf98afe7ff5e"
+  },
+  {
+   "prilog": "demo__dojka__04_kalcifikacije_benigno_P_01882_lijeva__P_01882_LEFT_CC.dcm",
+   "putanja": "demo/dojka/04_kalcifikacije_benigno_P_01882_lijeva/P_01882_LEFT_CC.dcm",
+   "bajtova": 25982528,
+   "sha256": "99daeb858492f9e7b6a6309f923a3559d22f35f9d2578f81de09b8fef1992a95"
+  },
+  {
+   "prilog": "demo__dojka__04_kalcifikacije_benigno_P_01882_lijeva__P_01882_LEFT_MLO.dcm",
+   "putanja": "demo/dojka/04_kalcifikacije_benigno_P_01882_lijeva/P_01882_LEFT_MLO.dcm",
+   "bajtova": 27556930,
+   "sha256": "b007ac9d2083dab9bf5d2483bfa43169cac590cb40031ae476721a90108fcbff"
+  },
+  {
+   "prilog": "demo__pluca__ct_serija_benigno_LIDC-IDRI-0747.zip",
+   "putanja": "demo/pluca/ct_serija_benigno_LIDC-IDRI-0747.zip",
+   "bajtova": 38301748,
+   "sha256": "36031ded57c67e39267bf576d9cd412d1c00391cd92937c93438222b07b19ffc"
+  },
+  {
+   "prilog": "demo__pluca__ct_serija_MALIGNO_LIDC-IDRI-0337.zip",
+   "putanja": "demo/pluca/ct_serija_MALIGNO_LIDC-IDRI-0337.zip",
+   "bajtova": 37643965,
+   "sha256": "858754c6c0204fe1ba1d6088f88b98370c567c575f0c3a459a5d43a5f7223ea6"
+  }
+ ]
+}

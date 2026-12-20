@@ -1,0 +1,374 @@
+{
+ "ct": {
+  "sekundarno_citaci_promjer": {
+   "standardni": {
+    "auc_samo_promjer": 0.9182454343744667,
+    "auc_promjer_iz_okvira_detekcije": 0.6847584912101041,
+    "model_minus_promjer": {
+     "point": -0.010752688172043001,
+     "ci95": [
+      -0.06396445206816725,
+      0.039482703127980176
+     ]
+    },
+    "model_minus_okvir": {
+     "point": 0.22273425499231958,
+     "ci95": [
+      0.10772559339301503,
+      0.3452442965553334
+     ]
+    },
+    "auc_det_citaca>=3": 0.9616858237547893,
+    "n_citaca>=3": 101,
+    "auc_det_citaca=4": 0.9727891156462585,
+    "n_citaca=4": 77,
+    "auc_det_citaca<=2": 0.707282913165266,
+    "n_citaca<=2": 55
+   },
+   "osjetljiv": {
+    "auc_samo_promjer": 0.9066711590296495,
+    "auc_promjer_iz_okvira_detekcije": 0.7003754331921448,
+    "model_minus_promjer": {
+     "point": -0.013043896804004529,
+     "ci95": [
+      -0.06699791424013782,
+      0.03832423180484448
+     ]
+    },
+    "model_minus_okvir": {
+     "point": 0.19325182903350013,
+     "ci95": [
+      0.10645930968541259,
+      0.2842117293398732
+     ]
+    },
+    "auc_det_citaca>=3": 0.9571854058078929,
+    "n_citaca>=3": 113,
+    "auc_det_citaca=4": 0.974413646055437,
+    "n_citaca=4": 81,
+    "auc_det_citaca<=2": 0.7152777777777777,
+    "n_citaca<=2": 91
+   }
+  },
+  "standardni": {
+   "nadjenih_nodula_sa_oznakom": 156,
+   "brojanje": "jedan cilj jednom, najjaca detekcija",
+   "skup": "samo standardni",
+   "malignih": 93,
+   "benignih": 63,
+   "pacijenata": 87,
+   "point": {
+    "auc_det": 0.9074927462024237,
+    "auc_gt": 0.9037378392217102,
+    "diff_det_minus_gt": 0.003754906980713457,
+    "sens_youden": 0.8064516129032258,
+    "spec_youden": 0.8571428571428571,
+    "sens_s90": 0.8924731182795699,
+    "spec_s90": 0.6825396825396826
+   },
+   "ci95": {
+    "auc_det": [
+     0.8515977448697818,
+     0.9544456147323794
+    ],
+    "auc_gt": [
+     0.8475699400792754,
+     0.9506024694165106
+    ],
+    "diff_det_minus_gt": [
+     -0.002401442025900665,
+     0.011345148609292664
+    ],
+    "sens_youden": [
+     0.7173858146684233,
+     0.8918918918918919
+    ],
+    "spec_youden": [
+     0.7646854575163399,
+     0.9333333333333333
+    ],
+    "sens_s90": [
+     0.8111111111111111,
+     0.9625
+    ],
+    "spec_s90": [
+     0.519987012987013,
+     0.819672131147541
+    ]
+   },
+   "lazni_nalazi": {
+    "n": 135,
+    "udio_iznad_youden": 0.24444444444444444,
+    "udio_iznad_s90": 0.3851851851851852
+   }
+  },
+  "osjetljiv": {
+   "nadjenih_nodula_sa_oznakom": 204,
+   "brojanje": "jedan cilj jednom, najjaca detekcija",
+   "skup": "standardni + dodatni nalazi osjetljivog rezima",
+   "malignih": 106,
+   "benignih": 98,
+   "pacijenata": 100,
+   "point": {
+    "auc_det": 0.8936272622256449,
+    "auc_gt": 0.8913169041201385,
+    "diff_det_minus_gt": 0.0023103581055063938,
+    "sens_youden": 0.7830188679245284,
+    "spec_youden": 0.8571428571428571,
+    "sens_s90": 0.8773584905660378,
+    "spec_s90": 0.6326530612244898
+   },
+   "ci95": {
+    "auc_det": [
+     0.8382415007958223,
+     0.9438628716830448
+    ],
+    "auc_gt": [
+     0.8358171233172624,
+     0.9412013438579445
+    ],
+    "diff_det_minus_gt": [
+     -0.004361061687510384,
+     0.009375825571022742
+    ],
+    "sens_youden": [
+     0.6914893617021277,
+     0.8803442028985506
+    ],
+    "spec_youden": [
+     0.776595744680851,
+     0.9264739611440906
+    ],
+    "sens_s90": [
+     0.8034188034188035,
+     0.9454545454545454
+    ],
+    "spec_s90": [
+     0.5092550505050506,
+     0.7528089887640449
+    ]
+   },
+   "lazni_nalazi": {
+    "n": 599,
+    "udio_iznad_youden": 0.3121869782971619,
+    "udio_iznad_s90": 0.5175292153589316
+   }
+  },
+  "sekundarno_lanac_i_pomak": {
+   "malignih_u_testu": 118,
+   "benignih_u_testu": 116,
+   "standardni": {
+    "nadjeno_malignih": 0.788135593220339,
+    "nadjeno_benignih": 0.5431034482758621,
+    "nadjeno_i_maligno_youden(od svih malignih)": 0.635593220338983,
+    "benigni_oznaceni_maligno_youden(od svih benignih)": 0.07758620689655173,
+    "nadjeno_i_maligno_s90(od svih malignih)": 0.7033898305084746,
+    "benigni_oznaceni_maligno_s90(od svih benignih)": 0.1724137931034483,
+    "medijan_logit_det_minus_gt": 0.0,
+    "p25_p75_logit_det_minus_gt": [
+     -0.034139506232198163,
+     0.017870606313031057
+    ]
+   },
+   "osjetljiv": {
+    "nadjeno_malignih": 0.8983050847457628,
+    "nadjeno_benignih": 0.8448275862068966,
+    "nadjeno_i_maligno_youden(od svih malignih)": 0.7033898305084746,
+    "benigni_oznaceni_maligno_youden(od svih benignih)": 0.1206896551724138,
+    "nadjeno_i_maligno_s90(od svih malignih)": 0.788135593220339,
+    "benigni_oznaceni_maligno_s90(od svih benignih)": 0.3103448275862069,
+    "medijan_logit_det_minus_gt": 0.0,
+    "p25_p75_logit_det_minus_gt": [
+     -0.03233457571093329,
+     0.02051991120765756
+    ]
+   }
+  }
+ },
+ "png": {
+  "sekundarno_citaci_promjer": {
+   "standardna": {
+    "auc_samo_promjer": 0.9226142742582197,
+    "auc_promjer_iz_okvira_detekcije": 0.6222935044105854,
+    "model_minus_promjer": {
+     "point": -0.050120288692863,
+     "ci95": [
+      -0.1307822915693237,
+      0.011195845606283669
+     ]
+    },
+    "model_minus_okvir": {
+     "point": 0.25020048115477134,
+     "ci95": [
+      0.06369980499783331,
+      0.4479419908466819
+     ]
+    },
+    "auc_det_citaca>=3": 0.8724939855653567,
+    "n_citaca>=3": 115,
+    "auc_det_citaca=4": 0.8912037037037037,
+    "n_citaca=4": 84,
+    "auc_det_citaca<=2": null,
+    "n_citaca<=2": 0
+   },
+   "osjetljiva": {
+    "auc_samo_promjer": 0.9294039294039295,
+    "auc_promjer_iz_okvira_detekcije": 0.6356976356976357,
+    "model_minus_promjer": {
+     "point": -0.050283050283050246,
+     "ci95": [
+      -0.12393229166666667,
+      0.0071594520193621995
+     ]
+    },
+    "model_minus_okvir": {
+     "point": 0.2434232434232435,
+     "ci95": [
+      0.05664122656037683,
+      0.42063780140005186
+     ]
+    },
+    "auc_det_citaca>=3": 0.8791208791208792,
+    "n_citaca>=3": 124,
+    "auc_det_citaca=4": 0.896761133603239,
+    "n_citaca=4": 89,
+    "auc_det_citaca<=2": null,
+    "n_citaca<=2": 0
+   }
+  },
+  "standardna": {
+   "nadjenih_nodula_sa_oznakom": 115,
+   "brojanje": "jedan cilj jednom, najjaca detekcija",
+   "skup": "samo standardni",
+   "malignih": 86,
+   "benignih": 29,
+   "pacijenata": 71,
+   "point": {
+    "auc_det": 0.8724939855653567,
+    "auc_gt": 0.8704891740176424,
+    "diff_det_minus_gt": 0.002004811547714369,
+    "sens_youden": 0.8023255813953488,
+    "spec_youden": 0.896551724137931,
+    "sens_s90": 0.9302325581395349,
+    "spec_s90": 0.3793103448275862
+   },
+   "ci95": {
+    "auc_det": [
+     0.7734685905612244,
+     0.9453922628167712
+    ],
+    "auc_gt": [
+     0.7691842672413792,
+     0.9457954139102449
+    ],
+    "diff_det_minus_gt": [
+     -0.01014595148373491,
+     0.013044095849802397
+    ],
+    "sens_youden": [
+     0.7,
+     0.8916722972972972
+    ],
+    "spec_youden": [
+     0.7646358543417368,
+     1.0
+    ],
+    "sens_s90": [
+     0.8666666666666667,
+     0.9782667134174847
+    ],
+    "spec_s90": [
+     0.2,
+     0.5625
+    ]
+   },
+   "lazni_nalazi": {
+    "n": 496,
+    "udio_iznad_youden": 0.4596774193548387,
+    "udio_iznad_s90": 0.8346774193548387
+   }
+  },
+  "osjetljiva": {
+   "nadjenih_nodula_sa_oznakom": 124,
+   "brojanje": "jedan cilj jednom, najjaca detekcija",
+   "skup": "standardni + dodatni nalazi osjetljivog rezima",
+   "malignih": 91,
+   "benignih": 33,
+   "pacijenata": 71,
+   "point": {
+    "auc_det": 0.8791208791208792,
+    "auc_gt": 0.8757908757908759,
+    "diff_det_minus_gt": 0.0033300033300033283,
+    "sens_youden": 0.7912087912087912,
+    "spec_youden": 0.9090909090909091,
+    "sens_s90": 0.9340659340659341,
+    "spec_s90": 0.36363636363636365
+   },
+   "ci95": {
+    "auc_det": [
+     0.7852087462206523,
+     0.9471610226081706
+    ],
+    "auc_gt": [
+     0.7802483473342561,
+     0.9460997944456558
+    ],
+    "diff_det_minus_gt": [
+     -0.00762265502493577,
+     0.013865606387264036
+    ],
+    "sens_youden": [
+     0.6973684210526315,
+     0.8773633038120908
+    ],
+    "spec_youden": [
+     0.7894736842105263,
+     1.0
+    ],
+    "sens_s90": [
+     0.8732338475296221,
+     0.9795969903112759
+    ],
+    "spec_s90": [
+     0.18181818181818182,
+     0.5517468239564425
+    ]
+   },
+   "lazni_nalazi": {
+    "n": 2142,
+    "udio_iznad_youden": 0.4290382819794584,
+    "udio_iznad_s90": 0.7852474323062558
+   }
+  },
+  "sekundarno_lanac_i_pomak": {
+   "malignih_u_testu": 99,
+   "benignih_u_testu": 37,
+   "standardna": {
+    "nadjeno_malignih": 0.9494949494949495,
+    "nadjeno_benignih": 0.7837837837837838,
+    "nadjeno_i_maligno_youden(od svih malignih)": 0.7777777777777778,
+    "benigni_oznaceni_maligno_youden(od svih benignih)": 0.08108108108108109,
+    "nadjeno_i_maligno_s90(od svih malignih)": 0.8888888888888888,
+    "benigni_oznaceni_maligno_s90(od svih benignih)": 0.4864864864864865,
+    "medijan_logit_det_minus_gt": 0.0,
+    "p25_p75_logit_det_minus_gt": [
+     -0.13720703125,
+     0.092315673828125
+    ]
+   },
+   "osjetljiva": {
+    "nadjeno_malignih": 0.9696969696969697,
+    "nadjeno_benignih": 0.8918918918918919,
+    "nadjeno_i_maligno_youden(od svih malignih)": 0.797979797979798,
+    "benigni_oznaceni_maligno_youden(od svih benignih)": 0.08108108108108109,
+    "nadjeno_i_maligno_s90(od svih malignih)": 0.9090909090909091,
+    "benigni_oznaceni_maligno_s90(od svih benignih)": 0.5675675675675675,
+    "medijan_logit_det_minus_gt": 0.0,
+    "p25_p75_logit_det_minus_gt": [
+     -0.1611328125,
+     0.082794189453125
+    ]
+   }
+  }
+ }
+}

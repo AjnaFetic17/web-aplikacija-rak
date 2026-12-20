@@ -1,0 +1,15 @@
+# modeli i veliki demo snimci: idu kao prilozi uz izdanje (preuzmi_modele.py)
+*.pth
+_prilozi/
+.torch/
+demo/dojka/
+demo/pluca/*.zip
+
+# okruzenje i smece
+.venv/
+venv/
+__pycache__/
+*.pyc
+node_modules/
+*.log
+.DS_Store

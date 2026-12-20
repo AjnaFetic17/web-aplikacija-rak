@@ -1,0 +1,101 @@
+/* Generisano iz dizajn sistema „Ajna Fetić“ (project/tokens.json). Ne uređivati ručno. */
+
+:root[data-theme="light"] {
+  --surface: #ffffff;
+  --surface-table-header: #ebe5f7;
+  --surface-code: #f2f2f2;
+  --ink: #2a1d38;
+  --ink-body: #0b0b0b;
+  --ink-secondary: #55496a;
+  --ink-caption: #3b3046;
+  --ink-muted: #6e6578;
+  --rule-axis: #bdb6c8;
+  --rule-grid: #ece8f2;
+  --brand-violet: #5f3dc4;
+  --brand-pink: #d6336c;
+  --tint-violet: #ebe5f7;
+  --tint-pink: #fbe4ec;
+  --accent-jade: #0e7c6b;
+  --neutral-gray: #9a93a6;
+  --highlight-placeholder: #ffff00;
+  --surface-app: #faf9fc;
+  --surface-card: #ffffff;
+  --border-subtle: #e4e0ee;
+  --border-control: #8b80a0;
+  --focus-ring: var(--brand-violet);
+  --on-brand: #ffffff;
+  --status-low: #8f82ad;
+  --status-mid: #9b3f8e;
+  --status-high: #5a1846;
+  --on-status-high: #ffffff;
+  --lesion-mass: #f06595;
+  --lesion-calc: #4fc2ab;
+  --lesion-nodule: #b197fc;
+  --surface-image: #000000;
+  --shadow-card: 0 1px 2px rgba(42,29,56,0.06), 0 4px 12px rgba(42,29,56,0.06);
+  color-scheme: light;
+}
+
+:root, :root[data-theme="dark"] {
+  --surface: #2a1d38;
+  --surface-table-header: #3b2160;
+  --surface-code: #17121f;
+  --ink: #f4f0f8;
+  --ink-body: #f4f0f8;
+  --ink-secondary: #cfc6da;
+  --ink-caption: #cfc6da;
+  --ink-muted: #a79fb3;
+  --rule-axis: #6e6080;
+  --rule-grid: #3a2e4a;
+  --brand-violet: #b197fc;
+  --brand-pink: #f06595;
+  --tint-violet: #3b2160;
+  --tint-pink: #4b1f45;
+  --accent-jade: #4fc2ab;
+  --neutral-gray: #8a8297;
+  --highlight-placeholder: #ffff00;
+  --surface-app: #17121f;
+  --surface-card: #2a1d38;
+  --border-subtle: #4a3b5e;
+  --border-control: #8a7ba0;
+  --focus-ring: var(--brand-violet);
+  --on-brand: #17121f;
+  --status-low: #9a8fb3;
+  --status-mid: #d989cf;
+  --status-high: #ffb3e0;
+  --on-status-high: #17121f;
+  --lesion-mass: #f06595;
+  --lesion-calc: #4fc2ab;
+  --lesion-nodule: #b197fc;
+  --surface-image: #000000;
+  --shadow-card: none;
+  color-scheme: dark;
+}
+
+:root {
+  --space-para: 8px;
+  --space-h3: 16px;
+  --space-h2: 24px;
+  --indent-first-line: 23px;
+  --page-margin: 94px;
+  --page-margin-left: 113px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --slide-margin: 96px;
+  --radius-none: 0;
+  --radius-mark: 4px;
+  --radius-box: 8px;
+  --radius-control: 6px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --font-serif: "Times New Roman", Times, serif;
+  --font-display: "Source Serif 4", "Times New Roman", serif;
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+  --font-chart: "DejaVu Sans", Verdana, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+}

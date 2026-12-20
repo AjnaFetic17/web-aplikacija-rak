@@ -1,0 +1,12 @@
+# Verzije su one na kojima su izmjereni rezultati u radu (Windows, CPU).
+# torch 2.9 na Macu dolazi i sa MPS-om, ali se aplikacija pokrece na CPU (pragovi su provjereni na CPU/GPU, ne na MPS).
+Flask==3.1.0
+Werkzeug==3.1.3
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+pydicom==2.4.4
+scipy==1.14.0
+pandas==2.3.0
+torch==2.9.0
+torchvision==0.24.0
+pillow==10.4.0

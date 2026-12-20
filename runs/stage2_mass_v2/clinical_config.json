@@ -1,0 +1,23 @@
+{
+  "seg_threshold": 0.9,
+  "det_threshold": 0.5,
+  "topk": 3,
+  "cls_topk": 3,
+  "context": 2.0,
+  "min_side": 512,
+  "cls_logit_threshold_balanced": 1.080122947692871,
+  "cls_logit_threshold_sens90": -2.12939453125,
+  "breast_auc_val": 0.8641358641358641,
+  "breast_auc_test": 0.8590476190476191,
+  "test_bal": {
+    "sens": 0.5714285714285714,
+    "spec": 0.9466666666666667
+  },
+  "test_s90": {
+    "sens": 0.8888888888888888,
+    "spec": 0.56
+  },
+  "test_dice": 0.5265985196928777,
+  "test_miss": 0.17573221757322174,
+  "source_eval": "C:/Users/User/Desktop/AjnaTest/runs/ev_mass_v2.json"
+}

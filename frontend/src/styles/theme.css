@@ -1,0 +1,136 @@
+/* Tema aplikacije: smireni klinički izgled.
+   Podloga je neutralna i tamna (snimak je najsvjetlija stvar na ekranu), a ljubičasta i roza
+   iz dizajn sistema „Ajna Fetić“ koriste se samo kao akcent: dugme, kontura, status, aktivni korak.
+   Ovaj fajl se učitava poslije tokens.css i ds.css i mijenja samo vrijednosti tokena i nekoliko
+   komponenti; tokens.css ostaje onakav kakav ga generiše dizajn sistem. */
+
+:root, :root[data-theme="dark"] {
+  --surface-app: #0f0f13;
+  --surface: #17171d;
+  --surface-card: #17171d;
+  --surface-raised: #1f1f27;
+  --surface-code: #121217;
+  --surface-image: #000000;
+  --surface-table-header: #1f1f27;
+
+  --ink: #eceaf1;
+  --ink-body: #eceaf1;
+  --ink-secondary: #a8a5b5;
+  --ink-caption: #a8a5b5;
+  --ink-muted: #797686;
+
+  --border-subtle: #272733;
+  --border-control: #3b3a48;
+  --rule-axis: #4a4857;
+  --rule-grid: #272733;
+
+  --brand-violet: #a78bfa;
+  --brand-pink: #ef7ba6;
+  --tint-violet: rgba(167, 139, 250, 0.13);
+  --tint-pink: rgba(239, 123, 166, 0.13);
+  --accent-jade: #58c8a9;
+  --neutral-gray: #797686;
+  --on-brand: #15131c;
+  --focus-ring: #a78bfa;
+
+  --status-low: #8f8ca0;
+  --status-mid: #d8a0d0;
+  --status-high: #ef7ba6;
+  --on-status-high: #15131c;
+
+  --lesion-mass: #f0729e;
+  --lesion-calc: #58c8a9;
+  --lesion-nodule: #a78bfa;
+
+  --shadow-card: none;
+  color-scheme: dark;
+}
+
+:root {
+  /* Naslovi su sans, ne serif: alat, a ne članak. Mono ostaje samo za brojeve i tehničke oznake. */
+  --font-display: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-card: 10px;
+  --radius-control: 8px;
+  --radius-box: 8px;
+}
+
+body { -webkit-font-smoothing: antialiased; }
+
+/* ---- komponente dizajn sistema: mirnije ---- */
+
+.af-card { padding: 20px; }
+
+.af-btn { min-height: 40px; font-size: 14px; font-weight: 500; border-radius: var(--radius-control); transition: background 120ms ease, border-color 120ms ease; }
+.af-btn--primary { background: var(--brand-violet); color: var(--on-brand); font-weight: 600; }
+.af-btn--primary.af-btn--pink { background: var(--brand-pink); }
+.af-btn:hover:not(:disabled) { filter: none; }
+.af-btn--primary:hover:not(:disabled) { background: #b9a3fb; }
+.af-btn--primary.af-btn--pink:hover:not(:disabled) { background: #f394b7; }
+.af-btn--secondary { background: transparent; border-color: var(--border-control); color: var(--ink); }
+.af-btn--secondary:hover:not(:disabled) { background: var(--surface-raised); border-color: var(--ink-muted); }
+.af-btn--ghost { color: var(--ink-secondary); }
+.af-btn--ghost:hover:not(:disabled) { background: var(--surface-raised); color: var(--ink); }
+
+.af-seg { background: var(--surface-raised); border-color: var(--border-subtle); }
+.af-seg__opt { min-height: 34px; padding: 0 12px; font-size: 13.5px; white-space: nowrap; color: var(--ink-secondary); }
+.af-seg__opt:hover { background: rgba(255, 255, 255, 0.05); color: var(--ink); }
+.af-seg__opt--on, .af-seg__opt--on:hover { background: var(--brand-violet); color: var(--on-brand); font-weight: 600; }
+.scr--dojka .af-seg__opt--on, .scr--dojka .af-seg__opt--on:hover { background: var(--brand-pink); }
+
+.af-upload { min-height: 150px; background: var(--surface-raised); border-color: var(--border-control); border-width: 1px; }
+.af-upload:hover, .af-upload--over { border-color: var(--brand-violet); border-style: solid; background: var(--tint-violet); }
+.scr--dojka .af-upload:hover, .scr--dojka .af-upload--over { border-color: var(--brand-pink); background: var(--tint-pink); }
+.af-upload__icon { width: 24px; height: 24px; color: var(--ink-muted); }
+.af-upload:hover .af-upload__icon, .af-upload--over .af-upload__icon { color: var(--brand-violet); }
+.scr--dojka .af-upload:hover .af-upload__icon { color: var(--brand-pink); }
+.af-upload__title { font-size: 15px; font-weight: 600; }
+.af-upload__hint { font-size: 12.5px; }
+
+.af-badge { height: 26px; font-size: 12.5px; border-width: 1px; }
+.af-badge--high { color: var(--on-status-high); }
+
+.af-notice { border-radius: var(--radius-box); font-size: 13.5px; line-height: 19px; }
+.af-notice--info { background: var(--surface-raised); border: 1px solid var(--border-subtle); }
+.af-notice--info .af-notice__icon { color: var(--ink-muted); }
+.af-notice--warn { background: var(--tint-pink); border-color: rgba(239, 123, 166, 0.4); }
+.af-notice--warn .af-notice__icon { color: var(--brand-pink); }
+.af-notice__icon { width: 18px; height: 18px; }
+
+.af-meter__value { font-size: 24px; line-height: 28px; font-family: var(--font-mono); }
+.af-meter__track { background: var(--surface-raised); }
+
+.af-viewer { border-radius: var(--radius-box); }
+/* Snimak ne smije prerasti ekran: okvir je ograničen po visini, slika se uklapa unutra. */
+.af-viewer__frame { max-height: min(62vh, 520px); }
+.af-viewer__overlay { overflow: visible; }
+.af-viewer__corners { display: none; }
+.af-viewer__tag { left: 12px; top: 10px; padding: 2px 7px; border-radius: 4px; background: rgba(0, 0, 0, 0.55); font-size: 11px; color: #eceaf1; }
+.af-viewer__bar { padding: 8px 8px 8px 12px; font-size: 11.5px; }
+.af-viewer__meta { min-width: 0; }
+.af-viewer__bar .af-btn { flex: none; white-space: nowrap; }
+
+.af-header { min-height: 56px; background: var(--surface-card); }
+.af-header__name { font: 600 15px/20px var(--font-ui); letter-spacing: -0.1px; }
+.af-header__sub { font-size: 11.5px; }
+.af-header__tab { min-height: 40px; font-size: 13.5px; }
+.af-apistat { font-size: 11.5px; }
+
+.af-table th { font-size: 11.5px; letter-spacing: 0.02em; text-transform: uppercase; }
+.af-table tbody tr[tabindex]:hover { background: var(--surface-raised); }
+.af-table tbody tr.is-on { background: var(--tint-violet); }
+.af-table__bar span { background: var(--brand-violet); }
+.af-table__flag { color: var(--brand-pink); }
+
+.af-progress__title { font-size: 17px; }
+.af-progress__time { font-size: 22px; }
+.af-progress__track { background: var(--surface-raised); }
+
+/* Kicker se u aplikaciji više ne koristi; ostaje samo za komponente dizajn sistema. */
+.af-kicker { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
+.af-kicker--dojka, .af-kicker--neutral { color: var(--ink-muted); }
+.af-result__domain::before { content: ""; }
+.af-result__title { font-size: 17px; line-height: 24px; }
+.af-result__sub { margin-top: 3px; font: 400 12px/16px var(--font-mono); color: var(--ink-muted); }
+.af-result__note { font-size: 12px; }
+.af-breast { gap: 16px; }
