@@ -17,13 +17,20 @@ Ovo je samostalna kopija aplikacije iz projekta `AjnaTest/Unet-2-vrste-raka-2025
 Treba: **Python 3.11 ili 3.12**, **git**, i **GitHub CLI** (`gh`) jer je repo privatan pa se modeli
 preuzimaju prijavljeni.
 
-> Python **3.13 ne radi**. Verzije paketa u `requirements.txt` su one na kojima su mjereni rezultati
-> u radu, a za 3.13 nemaju gotove pakete (wheel) — pip bi pokušao da gradi `scipy` i `numpy` iz
-> izvora i pao bi na `metadata-generation-failed`. `pokreni.command` sam bira `python3.12` ili
-> `python3.11` ako postoje, i odbija da nastavi ako ne postoje.
+> **Preporuka je `uv`.** `pokreni.command` ga koristi kad postoji: uv donosi svoj Python 3.12 i
+> instalira pakete bez pipa, pa ne zavisi od Pythona na sistemu. To je bitno iz dva razloga:
+>
+> - Python **3.13 ne radi** sa ovim verzijama paketa (nemaju gotove pakete za njega, pip bi gradio
+>   `scipy` iz izvora i pao na `metadata-generation-failed`).
+> - brew Python na nekim Macovima ima pokvaren XML modul (`pyexpat`): tada `platform.mac_ver()`
+>   vraća prazno i pip puca već pri pravljenju `.venv`-a (`ValueError: invalid literal for int()`
+>   u `truststore/_macos.py`).
+>
+> Bez uv-a skripta bira `python3.12`/`python3.11`, provjeri da mu XML radi, i ako ne radi kaže
+> `brew install uv` umjesto da padne usred instalacije.
 
 ```bash
-brew install python@3.12 git gh
+brew install uv git gh
 gh auth login                      # jednom, GitHub nalog
 git clone https://github.com/AjnaFetic17/web-aplikacija-rak.git   # ~400 MB, demo snimci su unutra
 cd web-aplikacija-rak
