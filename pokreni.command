@@ -68,6 +68,14 @@ fi
 
 export TORCH_HOME="$PWD/.torch"      # ImageNet tezine iz repoa, bez skidanja sa interneta
 export PYTHONDONTWRITEBYTECODE=1
-echo "== server: http://127.0.0.1:5000  (Ctrl+C za kraj)"
-( sleep 3; open http://127.0.0.1:5000 >/dev/null 2>&1 || true ) &
-exec ./.venv/bin/python -B backend/api_server.py --port 5000
+# Port 5000 na Macu drzi AirPlay Receiver (vraca 403 "Access denied"), zato 5050.
+PORT=${PORT:-5050}
+if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "!! port $PORT je zauzet:"; lsof -nP -iTCP:"$PORT" -sTCP:LISTEN | sed 's/^/     /'
+  echo "   Pokreni na drugom portu:   PORT=5051 ./pokreni.command"; exit 1
+fi
+echo "== server: http://127.0.0.1:$PORT  (Ctrl+C za kraj)"
+# browser se otvara tek kad server stvarno odgovara
+( for i in $(seq 60); do curl -fs "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1 && break; sleep 1; done
+  open "http://127.0.0.1:$PORT" >/dev/null 2>&1 || true ) &
+exec ./.venv/bin/python -B backend/api_server.py --port "$PORT"

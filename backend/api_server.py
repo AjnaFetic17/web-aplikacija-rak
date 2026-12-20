@@ -3,8 +3,8 @@ api_server.py — Flask backend (+ React frontend u frontend/): modeli se ucitaj
 sliku i dobije JSON + PNG sa ocrtanom lezijom (base64).
 
 Pokretanje (CPU radi odmah sa obicnim pythonom; za GPU treba flask u virtEnv-u):
-    python -B api_server.py                 # http://127.0.0.1:5000
-    python -B api_server.py --device cuda --port 5000
+    python -B api_server.py                 # http://127.0.0.1:5050
+    python -B api_server.py --device cuda --port 5050
 
 ENDPOINTI
   GET  /api/health                         koji modeli su spremni
@@ -480,7 +480,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--device", default="cpu", help="cpu ili cuda (cuda: ne pokretati dok grafička trenira)")
     ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--port", type=int, default=5000)
+    ap.add_argument("--port", type=int, default=5050)   # 5000 na Macu drzi AirPlay
     a = ap.parse_args()
     STATE["device"] = a.device
     app.run(host=a.host, port=a.port, threaded=True)

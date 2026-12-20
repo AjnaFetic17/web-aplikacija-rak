@@ -38,7 +38,10 @@ python3 preuzmi_modele.py          # modeli (~1,4 GB) + osjetljivi rezim (~1,6 G
 ./pokreni.command                  # napravi .venv, instalira pakete, digne server
 ```
 
-`pokreni.command` se može i dvokliknuti u Finderu. Otvara se <http://127.0.0.1:5000>.
+`pokreni.command` se može i dvokliknuti u Finderu. Otvara se <http://127.0.0.1:5050> čim server odgovori.
+
+> Port je **5050**, ne 5000: na Macu port 5000 drži AirPlay Receiver i vraća
+> „Access to 127.0.0.1 was denied — HTTP ERROR 403". Drugi port: `PORT=5051 ./pokreni.command`.
 Prvo pokretanje pravi `.venv` i instalira pakete (par minuta); svako sljedeće kreće odmah.
 
 Ako Mac traži potvrdu za `pokreni.command` (nepoznat razvijač), u Terminalu:
@@ -52,7 +55,7 @@ chmod +x pokreni.command && ./pokreni.command
 ```bash
 python3.12 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
 export TORCH_HOME="$PWD/.torch"
-./.venv/bin/python -B backend/api_server.py --port 5000
+./.venv/bin/python -B backend/api_server.py --port 5050
 ```
 
 ---
@@ -120,7 +123,7 @@ u gitu, a samo `.pth` fajlovi dolaze iz priloga.
 ### Promjena frontenda
 
 ```bash
-cd frontend && npm install && npm run dev      # razvojni server na :5173, API na :5000
+cd frontend && npm install && npm run dev      # razvojni server na :5173, API na :5050
 npm run build                                   # osvježi frontend/dist koji server poslužuje
 ```
 
@@ -165,5 +168,5 @@ to vidi preko `/api/health` i režim ne nudi — sve ostalo radi normalno.
 ```bash
 python3 preuzmi_modele.py --provjeri                  # ispiše šta nedostaje
 python3 preuzmi_modele.py --sta osjetljivi --provjeri # samo za osjetljivi režim
-curl -s http://127.0.0.1:5000/api/health    # koji su sistemi spremni
+curl -s http://127.0.0.1:5050/api/health    # koji su sistemi spremni
 ```
