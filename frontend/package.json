@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "React frontend za WebApp2026/api_server.py (dizajn sistem „Ajna Fetić“)",
+  "description": "React frontend za backend/api_server.py (dizajn sistem „Ajna Fetić“)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

@@ -1,4 +1,4 @@
-// Pozivi prema WebApp2026/api_server.py. Analize idu kao poslovi u pozadini (POST /api/poslovi/<vrsta>),
+// Pozivi prema backend/api_server.py. Analize idu kao poslovi u pozadini (POST /api/poslovi/<vrsta>),
 // a stanje se prati sa GET /api/poslovi/<id>, da ekran cekanja zna koliko je proteklo.
 
 export async function getJSON(url) {

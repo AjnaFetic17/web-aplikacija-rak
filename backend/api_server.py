@@ -19,7 +19,7 @@ ENDPOINTI
   POST /api/poslovi/<vrsta>               vrsta = dojka | ct | pluca-presjek; ista polja kao gore, ali odmah
                                           vraca {"posao": id} i radi u pozadini (za ekran cekanja)
   GET  /api/poslovi/<id>                   stanje posla: u_redu | radi | gotovo | greska (+ rezultat)
-  GET  /                                   frontend (WebApp2026/frontend/dist), ako je izgradjen
+  GET  /                                   frontend (frontend/dist), ako je izgradjen
 
 Odgovor: {"ok": true, "izvjestaj": {...}, "slike": {"ime.png": "<base64>"}, "upozorenja": [...]}
 
@@ -308,6 +308,26 @@ class BadRequest(Exception):
         super().__init__(msg); self.code = code
 
 
+def pacijentkinja(name, data):
+    """Oznaka pacijentkinje iz DICOM zaglavlja (PatientID / PatientName) ili iz imena fajla; None ako je nema.
+    CBIS-DDSM u PatientID stavlja i stranu i pogled (npr. Mass-Test_P_00066_LEFT_CC), pa se uzima samo P_xxxxx."""
+    import re
+    kand = [name]
+    if name.lower().endswith(".dcm"):
+        try:
+            import pydicom
+            ds = pydicom.dcmread(io.BytesIO(data), stop_before_pixels=True, force=True)
+            kand = [str(ds.get("PatientID", "") or ""), str(ds.get("PatientName", "") or ""), name]
+        except Exception:
+            pass
+    for k in kand:
+        m = re.search(r"P_\d{3,}", k)
+        if m:
+            return m.group(0)
+    pid = kand[0].strip() if name.lower().endswith(".dcm") else ""
+    return pid or None
+
+
 def parse(kind, req):
     """Procita i provjeri ulaz zahtjeva -> argumenti za run(). Greske kao BadRequest (400 / 501)."""
     if req.form.get("model", "odvojeni") == "kombinirani":
@@ -319,6 +339,14 @@ def parse(kind, req):
             raise BadRequest("posalji bar jedan mamogram u polju 'files'")
         if len(files) > 4:
             raise BadRequest("najvise 4 snimka iste pacijentkinje")
+        oznake = {}
+        for name, data in files:
+            oznake.setdefault(pacijentkinja(name, data), []).append(name)
+        poznate = [k for k in oznake if k is not None]
+        if len(poznate) > 1:
+            raise BadRequest("snimci su od razlicitih pacijentkinja (" + "; ".join(
+                f"{k}: {', '.join(v)}" for k, v in oznake.items() if k is not None) +
+                "). Jedna analiza je za jednu pacijentkinju — posalji svaku posebno.")
         mode = req.form.get("mode", "skrining")
         types = [t for t in req.form.get("types", "mass,calc").split(",") if t]
         mass_mode = req.form.get("rezim_mase", "standard")
@@ -572,7 +600,7 @@ def frontend(path="index.html"):
     if path.startswith("api/"):
         return fail("nepoznata ruta", 404)
     if not DIST.exists():
-        return fail("frontend nije izgradjen: u WebApp2026/frontend pokreni `npm install` i `npm run build`", 404)
+        return fail("frontend nije izgradjen: u frontend/ pokreni `npm install` i `npm run build`", 404)
     return send_from_directory(DIST, path if (DIST / path).is_file() else "index.html")
 
 

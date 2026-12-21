@@ -1,10 +1,10 @@
 # Demo primjeri za web aplikaciju
 
-Osam primjera za prikaz aplikacije: dojka i pluća, benigno i maligno.
+Primjeri za prikaz aplikacije: dojka i pluća, benigno i maligno.
 Svi su iz **testnog skupa** — nijedan nije korišten za treniranje ni za biranje pragova.
 
-Svaki primjer je **stvarno propušten kroz aplikaciju** (CPU, 18. 12. 2026.); izmjereni nalazi su
-u tabelama ispod, a puni izvještaji u `rezultati/`.
+Svaki primjer je **stvarno propušten kroz aplikaciju** (CPU; dojka i CT 18. 12. 2026., presjeci
+21. 12. 2026.), a izmjereni nalazi su u tabelama ispod.
 
 Fajlovi se dodaju u koraku „Snimci“, prevlačenjem ili klikom na polje za dodavanje.
 
@@ -12,7 +12,8 @@ Fajlovi se dodaju u koraku „Snimci“, prevlačenjem ili klikom na polje za do
 
 ## Dojka — mamografija (`dojka/`)
 
-Dodaj **oba snimka iz jednog foldera** (CC i MLO iste strane). Analiza traje oko **4 minute**
+Dodaj **oba snimka iz jednog foldera** (CC i MLO iste strane). Jedna analiza je za jednu
+pacijentkinju: snimke iz dva foldera aplikacija ne prima zajedno. Analiza traje oko **4 minute**
 po paru na procesoru.
 
 > **Za demo koristi režim „balansiran“.** U njemu sva četiri primjera ispadnu tačno.
@@ -48,16 +49,32 @@ Snimci su originalni DICOM fajlovi iz CBIS-DDSM-a (skenirani film), 19–28 MB p
 
 Trajanje: 246 s i 196 s na procesoru (oko 4 minute).
 
-### Jedan presjek (.png), režim „standardna“
+### Jedan presjek (.png, folder `pluca/presjeci/`), režim „standardna“
 
-| fajl | po LIDC-IDRI-u | šta aplikacija kaže |
-|---|---|---|
-| `presjek_MALIGNO_LIDC-IDRI-0120_z149.png` | nodula 16,9 mm, sva 3 radiologa ocjena 4 | **1 nalaz**, skor malignosti 0,941 → **sumnjivo** ✔ |
-| `presjek_benigno_LIDC-IDRI-0092_z212.png` | nodula 6,0 mm, sva 3 radiologa ocjena 1 | **1 nalaz**, skor malignosti 0,440 → **nije sumnjivo** ✔ |
+Deset presjeka, pet malignih i pet benignih nodula, poredani po veličini. Na svakom je nodula
+jasno vidljiva. „Ocjene“ su ocjene malignosti radiologa LIDC-IDRI-ja (1 = vrlo vjerovatno benigno,
+5 = vrlo vjerovatno maligno); promjer je iz anotacije, jer ga aplikacija iz PNG-a ne može izmjeriti.
 
-Trajanje: 10 s i 5 s. Presjek je u standardnom plućnom prozoru (W 1500, L −600), 512 × 512,
-8 bita — isto kao presjeci na kojima je sistem za PNG evaluiran. Na jednom presjeku nema
-Hounsfieldovih jedinica ni susjednih presjeka, pa se promjer ne procjenjuje.
+| fajl | promjer | ocjene | oznaka | najveći skor malignosti | šta aplikacija kaže |
+|---|---|---|---|---|---|
+| `01_MALIGNO_31mm_LIDC-IDRI-0221_z103.png` | 30,6 mm | 4 5 5 5 | 3 | 0,960 | **sumnjivo** ✔ |
+| `02_MALIGNO_20mm_LIDC-IDRI-0337_z56.png` | 20,3 mm | 5 5 5 4 | 2 | 0,845 | **sumnjivo** ✔ |
+| `03_MALIGNO_17mm_LIDC-IDRI-0925_z173.png` | 17,1 mm | 5 4 5 4 | 3 | 0,767 | **sumnjivo** ✔ |
+| `04_MALIGNO_17mm_LIDC-IDRI-0120_z149.png` | 16,9 mm | 4 4 4 | 1 | 0,941 | **sumnjivo** ✔ |
+| `05_MALIGNO_16mm_LIDC-IDRI-0913_z320.png` | 15,5 mm | 4 5 5 | 2 | 0,619 | **sumnjivo** ✔ |
+| `06_benigno_11mm_LIDC-IDRI-0749_z33.png` | 11,4 mm | 1 1 1 1 | 3 | 0,185 | nije sumnjivo ✔ |
+| `07_benigno_9mm_LIDC-IDRI-0801_z264.png` | 8,7 mm | 1 1 1 1 | 2 | 0,034 | nije sumnjivo ✔ |
+| `08_benigno_8mm_LIDC-IDRI-0118_z142.png` | 7,8 mm | 1 1 1 | 1 | 0,112 | nije sumnjivo ✔ |
+| `09_benigno_7mm_LIDC-IDRI-0861_z51.png` | 7,2 mm | 1 1 1 1 | 1 | 0,043 | nije sumnjivo ✔ |
+| `10_benigno_6mm_LIDC-IDRI-0523_z128.png` | 6,5 mm | 1 1 1 1 | 1 | 0,272 | nije sumnjivo ✔ |
+
+Sve oznake su na samoj noduli, nijedna drugdje na presjeku. Kod većih nodula aplikacija stavi
+**više oznaka na istu nodulu** (2–3). To nije više nalaza, nego jedan nalaz koji je detektor
+pogodio na više mjesta.
+
+Trajanje: nekoliko sekundi po presjeku. Presjeci su u standardnom plućnom prozoru (W 1500, L −600),
+512 × 512, 8 bita, isto kao presjeci na kojima je sistem za PNG evaluiran. Na jednom presjeku
+nema Hounsfieldovih jedinica ni susjednih presjeka, pa se promjer ne procjenjuje.
 
 ---
 
@@ -66,9 +83,17 @@ Hounsfieldovih jedinica ni susjednih presjeka, pa se promjer ne procjenjuje.
 - **Dojka.** Iz testnog skupa uzeti su parovi CC + MLO iste strane kod kojih je površina lezije
   blizu **medijane** svoje grupe, da primjer ne bude ni najlakši ni najteži slučaj. Nalazi u
   tabeli su ono što je izašlo iz aplikacije, bez ponovnog biranja.
-- **Pluća.** Izabrani su testni skenovi na kojima su ocjene radiologa jednoznačne (svi 4–5 za
-  maligno, odnosno 1 za benigno) i na kojima detektor u standardnom režimu, prema sačuvanoj
-  evaluaciji, ne prijavljuje lažne nalaze — da se vidi čist primjer.
+- **Pluća, CT serije.** Izabrani su testni skenovi na kojima su ocjene radiologa jednoznačne (svi
+  4–5 za maligno, odnosno 1 za benigno) i na kojima detektor u standardnom režimu, prema sačuvanoj
+  evaluaciji, ne prijavljuje lažne nalaze. Cilj je čist primjer.
+- **Pluća, presjeci.** Kandidati su unaprijed određeni prema anotacijama, prije pokretanja
+  aplikacije: sve nodule iz testnog skupa koje su ocijenila bar 3 radiologa, i to jednoglasno
+  (svi ≥ 4 za maligno, svi ≤ 2 i promjer ≥ 6,5 mm za benigno). Uzet je presjek kroz centar
+  nodule. Takvih je 30; svi su propušteni kroz aplikaciju. Aplikacija je tačno odgovorila na
+  23 od 30, i od tih 23 izabrano je deset s najjasnijim prikazom. Sedam promašaja: nodula nije
+  nađena (1 maligna, 4 benigne), maligna je nađena, ali sa skorom ispod praga (1), ili je benigna
+  dobila skor iznad praga (1). Promašaji se namjerno
+  ne prikazuju, pa ovih deset **ne govori ništa o tačnosti**.
 
 Ovo su **primjeri, ne mjera tačnosti**. Mjereni rezultati na cijelom testnom skupu su u radu i
 u samoj aplikaciji (CBIS test: mase 82,4 % pronađenih, Dice 0,527, AUC po dojci 0,859;
@@ -76,12 +101,10 @@ LIDC test: 82 % nodula uz 1 lažni nalaz po skenu).
 
 ## Napomena o CT fajlovima
 
-Originalni LIDC-IDRI DICOM fajlovi više nisu na disku (obrisani zbog prostora). Dvije `.zip`
-serije su **ponovo napisane** iz sačuvanog volumena pripreme (`D:/Ajna/LIDC_Full2026/vol`):
-vrijednosti piksela u Hounsfieldovim jedinicama i geometrija (veličina piksela, razmak
-presjeka) su iste, a zaglavlja su minimalna i sintetska. Provjereno: kad aplikacija učita ovaj
-`.zip`, dobije **identičan volumen** kao priprema — isti oblik, isti razmak, najveća razlika
-0 HU. Skripte i provjera: `rezultati/kako_su_napravljeni.md`.
+Dvije `.zip` serije su ponovo napisane iz sačuvanog HU volumena pripreme, jer originalni DICOM
+fajlovi više nisu bili na disku. Vrijednosti piksela (Hounsfieldove jedinice) i geometrija
+(veličina piksela, razmak presjeka) su iste, a zaglavlja su minimalna. Provjereno je da aplikacija
+iz ovih `.zip` fajlova dobije identičan volumen: isti oblik i razmak, a razlika je 0 HU.
 
 ## Ograničenja koja treba reći uz demo
 

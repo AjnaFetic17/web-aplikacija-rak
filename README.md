@@ -7,8 +7,9 @@ serija ili jedan presjek kao PNG) i procjenjuje malignost pronađenih nodula.
 > Nije dijagnoza. Modeli su validirani samo na CBIS-DDSM (skenirani film) i LIDC-IDRI; na drugim
 > uređajima i protokolima tačnost nije mjerena. Pragovi su sa validacije, vjerovatnoće nisu kalibrisane.
 
-Ovo je samostalna kopija aplikacije iz projekta `AjnaTest/Unet-2-vrste-raka-2025` — isti kod obrade
-(`clinical_predict*.py`), samo preuređene putanje, da se može klonirati i pokrenuti na drugom računaru.
+Repo sadrži samo ono što aplikaciji treba za rad: kod obrade koji se pri analizi stvarno izvršava
+(`clinical_predict*.py` i moduli koje oni uvoze), server, interfejs i primjere. Kod za pripremu
+podataka, trening i evaluaciju nije ovdje.
 
 ---
 
@@ -142,7 +143,7 @@ zatvaranje stranice je ne prekidaju, a otvorena stranica pokupi rezultat (server
 
 ## Demo primjeri
 
-`demo/` ima po dva primjera za svaki ulaz — benigni i maligni, odabrani iz **testnih** skupova
+`demo/` ima benigne i maligne primjere za svaki ulaz, odabrani iz **testnih** skupova
 (nikad viđeni u treningu). Svi su propušteni kroz ovu aplikaciju i izmjereni izlazi su u
 [demo/README.md](demo/README.md), zajedno sa preporukom koji režim koristiti na odbrani.
 
@@ -154,8 +155,8 @@ zatvaranje stranice je ne prekidaju, a otvorena stranica pokupi rezultat (server
 | `demo/dojka/04_kalcifikacije_benigno_P_01882_lijeva/*.dcm` | kalcifikacije, benigno | isto |
 | `demo/pluca/ct_serija_MALIGNO_LIDC-IDRI-0337.zip` | CT serija, 117 presjeka | Pluća → Cijela CT serija |
 | `demo/pluca/ct_serija_benigno_LIDC-IDRI-0747.zip` | CT serija, 133 presjeka | isto |
-| `demo/pluca/presjek_MALIGNO_LIDC-IDRI-0120_z149.png` | jedan presjek | Pluća → Jedan presjek |
-| `demo/pluca/presjek_benigno_LIDC-IDRI-0092_z212.png` | isto, benigno | isto |
+| `demo/pluca/presjeci/01…05_MALIGNO_*.png` | jedan presjek, maligna nodula 16–31 mm | Pluća → Jedan presjek |
+| `demo/pluca/presjeci/06…10_benigno_*.png` | jedan presjek, benigna nodula 6–11 mm | isto |
 
 Svi primjeri su **u repou**, pa dolaze sa klonom i ne treba ih posebno preuzimati — zato klon
 zauzima oko 400 MB (274 MB snimaka u radnom stablu plus git historija). Najveći fajl je 38 MB.
@@ -167,8 +168,8 @@ zauzima oko 400 MB (274 MB snimaka u radnom stablu plus git historija). Najveći
 ```
 backend/api_server.py      Flask: /api/health, /api/modeli, /api/dojka, /api/ct,
                            /api/pluca-presjek, /api/poslovi/<vrsta>
-backend/cbis/              kod za mamografiju (CBIS-DDSM): clinical_predict.py, unet.py, stage2*…
-backend/lidc/              kod za pluća (LIDC-IDRI): clinical_predict_ct.py, clinical_predict_png.py…
+backend/cbis/              obrada mamografije: clinical_predict.py i moduli koje uvozi
+backend/lidc/              obrada CT-a i presjeka: clinical_predict_ct.py, clinical_predict_png.py i moduli koje uvoze
 frontend/                  React + Vite izvor; frontend/dist je već izgrađen i server ga poslužuje
 runs/                      modeli za dojku (faza 1 i 2) + clinical_config.json sa pragovima
 backend/lidc/runs/         modeli za pluća + eval JSON-i sa radnim tačkama

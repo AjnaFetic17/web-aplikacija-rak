@@ -39,6 +39,9 @@ export default function DojkaScreen({ modeli, apiState, health }) {
   const res = an.st.phase === "done" ? an.st.result : null;
   const ref = modeli?.dojka;
   const nonDicom = files.some((f) => !f.name.toLowerCase().endsWith(".dcm"));
+  // oznaka pacijentkinje iz imena fajla (CBIS: P_00066_LEFT_CC); server provjerava i DICOM zaglavlje
+  const pacijentkinje = [...new Set(files.map((f) => (f.name.match(/P_\d{3,}/) || [])[0]).filter(Boolean))];
+  const vise = pacijentkinje.length > 1;
   const cur = an.busy || res ? 2 : Math.min(step, 1);   // greska ili prekid: nazad na postavke, gdje se vidi poruka
 
   function run() {
@@ -78,10 +81,11 @@ export default function DojkaScreen({ modeli, apiState, health }) {
           {files.length
             ? <FileList files={files} describe={(f) => guess(f.name)} onRemove={(i) => setFiles((f) => f.filter((_, k) => k !== i))} />
             : <p className="empty-line">Nema dodanih snimaka</p>}
+          {vise ? <Notice kind="warn" title="Snimci različitih pacijentkinja">Dodani su snimci {pacijentkinje.join(", ")}. Jedna analiza je za jednu pacijentkinju: uklonite snimke koji ne pripadaju i ostale pošaljite posebno.</Notice> : null}
           {nonDicom ? <Notice kind="warn" title="Ulaz nije DICOM">Kod PNG i JPG snimaka obrada i bitna dubina nisu poznati, pa je pouzdanost manja nego na testu. Strana i pogled se čitaju iz imena fajla (npr. LEFT_CC).</Notice> : null}
         </section>
         <div className="navbar">
-          <Button domain="dojka" disabled={!files.length} onClick={() => setStep(1)}>Dalje · postavke</Button>
+          <Button domain="dojka" disabled={!files.length || vise} onClick={() => setStep(1)}>Dalje · postavke</Button>
           <span className="navbar__hint">{files.length ? `${files.length} ${files.length === 1 ? "snimak" : "snimka"} spremno` : "Dodajte bar jedan snimak"}</span>
         </div>
         <Notice kind="info" title="Validirano samo na CBIS-DDSM">Skenirani film. Na drugim uređajima tačnost nije mjerena.</Notice>
