@@ -221,8 +221,12 @@ import React from "react";
           h("h3", { className: "af-progress__title" }, p.title || "Analiza snimka")),
         h("div", { className: "af-progress__time" }, mmss(p.elapsed),
           p.estimate ? h("span", null, " / ~" + mmss(p.estimate)) : null)),
-      h("div", { className: "af-progress__track", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(frac * 100) },
-        h("span", { style: { width: (frac * 100) + "%" } })),
+      // bez procjene trajanja (npr. Apple GPU, gdje trajanje nije izmjereno): traka koja se krece, bez procenta
+      p.estimate
+        ? h("div", { className: "af-progress__track", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(frac * 100) },
+            h("span", { style: { width: (frac * 100) + "%" } }))
+        : h("div", { className: "af-progress__track af-progress__track--neodr", role: "progressbar", "aria-label": "analiza u toku" },
+            h("span", null)),
       h("ol", { className: "af-progress__steps" }, steps.map(function (s, i) {
         var state = i < cur ? "done" : i === cur ? "now" : "todo";
         return h("li", { key: i, className: "af-progress__step af-progress__step--" + state },

@@ -39,7 +39,7 @@ export default function DojkaScreen({ modeli, apiState, health }) {
   const res = an.st.phase === "done" ? an.st.result : null;
   const ref = modeli?.dojka;
   const nonDicom = files.some((f) => !f.name.toLowerCase().endsWith(".dcm"));
-  const cur = an.busy || res ? 2 : step;
+  const cur = an.busy || res ? 2 : Math.min(step, 1);   // greska ili prekid: nazad na postavke, gdje se vidi poruka
 
   function run() {
     const fd = new FormData();

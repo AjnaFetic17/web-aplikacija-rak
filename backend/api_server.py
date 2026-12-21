@@ -390,8 +390,10 @@ def _radnik(kind, a, uredjaj, izlaz):
     except SystemExit as e:
         izlaz.put(("izlaz", str(e)))
     except (RuntimeError, NotImplementedError, TypeError) as e:
+        import traceback; traceback.print_exc()                    # cijela greska u prozoru servera
         izlaz.put(("torch", f"{type(e).__name__}: {e}"))
     except BaseException as e:                                    # noqa: BLE001
+        import traceback; traceback.print_exc()
         izlaz.put(("greska", f"{type(e).__name__}: {e}"))
 
 
@@ -429,16 +431,22 @@ def run(kind, a, pocni=None):
                 oslobodi()
         else:
             vrsta, val = _u_procesu(kind, a, STATE["device"])
-            if vrsta == "torch" and STATE["device"] == "mps":
-                # Apple GPU: ako neka operacija ne radi, ista analiza ide na CPU i server ostaje na CPU
-                print(f"!! analiza na mps-u nije uspjela ({val}); ponavljam na CPU", flush=True)
-                STATE["device"] = "cpu"
+            mps_greska = None
+            if vrsta in ("torch", "greska") and STATE["device"] == "mps":
+                # Apple GPU: svaka greska -> ista analiza na CPU; ako na CPU prodje, server ostaje na CPU
+                mps_greska = val
+                print(f"!! analiza na Apple GPU (mps) nije uspjela: {val}\n   ponavljam na CPU", flush=True)
                 vrsta, val = _u_procesu(kind, a, "cpu")
+                if vrsta == "ok":
+                    STATE["device"] = "cpu"
             if vrsta == "izlaz":
                 raise SystemExit(val)
             if vrsta in ("torch", "greska"):
                 raise RuntimeError(val)
             rep, slike, warn = val
+            if mps_greska:
+                warn = list(warn) + [f"Apple GPU (mps) nije uspio ({mps_greska[:300]}); analiza je uradjena na CPU "
+                                     "i server do ponovnog pokretanja radi na CPU."]
     rep["trajanje_s"] = round(time.time() - t0, 1)
     rep["uredjaj"] = STATE["device"]
     return {"ok": True, "izvjestaj": rep, "slike": slike, "upozorenja": warn}

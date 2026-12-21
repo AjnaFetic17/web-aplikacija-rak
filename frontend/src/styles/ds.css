@@ -170,6 +170,9 @@
 .af-progress__track { height: 6px; border-radius: var(--radius-pill); background: var(--tint-violet); overflow: hidden; }
 .af-progress__track span { display: block; height: 100%; border-radius: inherit; background: var(--brand-violet); transition: width .6s ease; }
 .af-progress--dojka .af-progress__track span { background: var(--brand-pink); }
+.af-progress__track--neodr span { width: 30%; transition: none; animation: af-neodr 1.6s ease-in-out infinite; }
+@keyframes af-neodr { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
+@media (prefers-reduced-motion: reduce) { .af-progress__track--neodr span { animation: none; width: 100%; opacity: .45; } }
 .af-progress__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
 .af-progress__step { display: grid; grid-template-columns: 24px 1fr auto; gap: var(--space-3); align-items: center; padding: var(--space-2) 0; }
 .af-progress__step + .af-progress__step { border-top: 1px solid var(--border-subtle); }

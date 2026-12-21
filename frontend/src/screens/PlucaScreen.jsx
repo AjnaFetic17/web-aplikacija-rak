@@ -35,7 +35,7 @@ export default function PlucaScreen({ modeli, apiState }) {
   const res = an.st.phase === "done" ? an.st.result : null;
   const url = useMemo(() => (pngFile ? URL.createObjectURL(pngFile) : null), [pngFile]);
   useEffect(() => () => url && URL.revokeObjectURL(url), [url]);
-  const cur = an.busy || res ? 2 : step;
+  const cur = an.busy || res ? 2 : Math.min(step, 1);   // greska ili prekid: nazad na postavke, gdje se vidi poruka
 
   function run() {
     const fd = new FormData(); fd.append("file", file); fd.append("mode", mode);
