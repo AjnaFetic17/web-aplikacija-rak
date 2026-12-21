@@ -54,8 +54,9 @@ if "%PORT%"=="" set "PORT=5050"
 netstat -ano | findstr /r /c:":%PORT% .*LISTENING" >nul && (echo !! port %PORT% je zauzet. Pokreni na drugom:  set PORT=5051  pa ponovo pokreni.bat & goto :greska)
 echo == server: http://127.0.0.1:%PORT%   Ctrl+C za kraj
 rem browser se otvara tek kad server stvarno odgovara
-start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 120;$i++){try{Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:%PORT%/api/health | Out-Null; Start-Process http://127.0.0.1:%PORT%; break}catch{Start-Sleep 1}}"
-"%VPY%" -B backend\api_server.py --port %PORT%
+if not "%BEZ_PREGLEDACA%"=="1" start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 120;$i++){try{Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:%PORT%/api/health | Out-Null; Start-Process http://127.0.0.1:%PORT%; break}catch{Start-Sleep 1}}"
+if "%UREDJAJ%"=="" set "UREDJAJ=auto"
+"%VPY%" -B backend\api_server.py --port %PORT% --device %UREDJAJ%
 goto :eof
 
 :nadji_py

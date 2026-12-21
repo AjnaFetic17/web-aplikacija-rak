@@ -34,7 +34,7 @@ export default function App() {
   return (
     <div className="scr">
       <AppHeader domain={domain} onDomain={pick} apiState={apiState}
-        device={health?.uredjaj === "cuda" ? "GPU" : "CPU"} />
+        device={{ cuda: "GPU", mps: "Apple GPU" }[health?.uredjaj] || "CPU"} />
       {/* Oba ekrana ostaju ucitana i samo se sakrivaju: promjena taba ne smije izgubiti dodane
           fajlove, postavke, analizu u toku ni rezultat (display: contents ne mijenja raspored). */}
       <div style={{ display: domain === "dojka" ? "contents" : "none" }}>

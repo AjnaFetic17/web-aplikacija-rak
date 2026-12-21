@@ -5,6 +5,8 @@ sliku i dobije JSON + PNG sa ocrtanom lezijom (base64).
 Pokretanje (CPU radi odmah sa obicnim pythonom; za GPU treba flask u virtEnv-u):
     python -B api_server.py                 # http://127.0.0.1:5050
     python -B api_server.py --device cuda --port 5050
+    --device auto (podrazumijevano): cuda ako postoji, pa Apple GPU (mps) ako prodje probu, inace cpu.
+    Ako analiza na mps-u pukne, server je ponovi na CPU i ostaje na CPU.
 
 ENDPOINTI
   GET  /api/health                         koji modeli su spremni
@@ -25,7 +27,8 @@ Obrada je ISTA kao u provjerenim skriptama (clinical_predict.py za dojku, clinic
 CT, clinical_predict_png.py za PNG presjek pluca), koje su provjerene prema evaluaciji — API samo
 poziva njihove funkcije (CT: check_ct_equivalence_fpr_union.py, PNG: check_png_equivalence.json).
 """
-import sys, io, json, time, uuid, base64, zipfile, tempfile, threading, argparse
+import os, sys, io, gc, json, time, uuid, base64, zipfile, tempfile, threading, argparse
+os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")       # op koji mps nema ide na CPU umjesto greske
 from pathlib import Path
 import numpy as np
 import cv2
@@ -44,7 +47,7 @@ DIST = ROOT / "frontend" / "dist"
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024 * 1024          # CT zip do 1 GB
 LOCK = threading.Lock()                                          # jedan zahtjev na modelu u isto vrijeme
-STATE = {"device": "cpu", "breast": None, "ct": None, "png": None}
+STATE = {"device": "cpu", "proces": True, "breast": None, "ct": None, "png": None}
 JOBS, JOBS_LOCK = {}, threading.Lock()                           # poslovi u pozadini (u memoriji)
 TRAJANJE_CPU_S = {"dojka": 300, "ct": 420, "pluca-presjek": 15}  # okvirno trajanje na CPU, za ekran cekanja
 
@@ -342,17 +345,102 @@ def parse(kind, req):
     raise BadRequest(f"nepoznata vrsta: {kind}", 404)
 
 
-def run(kind, a):
-    """Pokrene analizu (jedna u isto vrijeme) i vrati odgovor kao dict."""
-    t0 = time.time()
+def izaberi_uredjaj(zeljeni):
+    """auto: cuda, pa Apple GPU (mps) ako kratka proba sa 3D i 2D konvolucijom prodje, inace cpu."""
+    if zeljeni != "auto":
+        return zeljeni
+    if torch.cuda.is_available():
+        return "cuda"
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        try:
+            d = torch.device("mps")
+            x = torch.randn(1, 1, 16, 16, 16, device=d)
+            y = torch.nn.functional.max_pool3d(torch.nn.Conv3d(1, 2, 3, padding=1).to(d)(x), 2)
+            z = torch.nn.Conv2d(1, 2, 3, padding=1).to(d)(torch.randn(1, 1, 32, 32, device=d))
+            float(y.sum().cpu()) + float(z.sum().cpu())
+            return "mps"
+        except Exception as e:                                    # noqa: BLE001
+            print(f"!! Apple GPU (mps) nije prosao probu, radim na CPU: {e}", flush=True)
+    return "cpu"
+
+
+def oslobodi():
+    """Vrati memoriju poslije analize (privremeni nizovi; na mps-u i kes grafickog cipa)."""
+    gc.collect()
+    if STATE["device"] == "mps":
+        torch.mps.empty_cache()
+    elif STATE["device"] == "cuda":
+        torch.cuda.empty_cache()
+
+
+def _analiza(kind, a):
+    if kind == "dojka":
+        return service("breast").analyze(a["files"], a["mode"], a["types"], a["mass_mode"])
+    if kind == "ct":
+        return service("ct").analyze(a["data"], a["mode"])
+    return service("png").analyze(a["name"], a["data"], a["mode"])
+
+
+def _radnik(kind, a, uredjaj, izlaz):
+    """Jedna analiza u zasebnom procesu: kad proces zavrsi, operativni sistem vrati SVU memoriju.
+    (U istom procesu je server poslije CT-a i dojke trajno drzao ~4,7 GB: alokator ne vraca oslobodjeno.)"""
+    STATE["device"] = uredjaj
+    try:
+        izlaz.put(("ok", _analiza(kind, a)))
+    except SystemExit as e:
+        izlaz.put(("izlaz", str(e)))
+    except (RuntimeError, NotImplementedError, TypeError) as e:
+        izlaz.put(("torch", f"{type(e).__name__}: {e}"))
+    except BaseException as e:                                    # noqa: BLE001
+        izlaz.put(("greska", f"{type(e).__name__}: {e}"))
+
+
+def _u_procesu(kind, a, uredjaj):
+    import multiprocessing as mp, queue
+    ctx = mp.get_context("spawn")
+    q = ctx.Queue()
+    pr = ctx.Process(target=_radnik, args=(kind, a, uredjaj, q), daemon=True)
+    pr.start()
+    try:
+        while True:                                               # rezultat se cita PRIJE join (inace zastoj na velikom odgovoru)
+            try:
+                return q.get(timeout=2)
+            except queue.Empty:
+                if not pr.is_alive():
+                    return ("greska", f"proces analize je prekinut (izlazni kod {pr.exitcode}) — "
+                                      "najcesce premalo RAM-a; zatvorite druge programe i pokusajte ponovo")
+    finally:
+        pr.join(timeout=30)
+        if pr.is_alive():
+            pr.kill()
+
+
+def run(kind, a, pocni=None):
+    """Pokrene analizu (jedna u isto vrijeme) i vrati odgovor kao dict. pocni() se zove tek kad posao
+    dobije model (do tada je posao u redu). Svaka analiza radi u svom procesu (osim sa --bez-procesa)."""
     with LOCK:
-        if kind == "dojka":
-            rep, slike, warn = service("breast").analyze(a["files"], a["mode"], a["types"], a["mass_mode"])
-        elif kind == "ct":
-            rep, slike, warn = service("ct").analyze(a["data"], a["mode"])
+        if pocni:
+            pocni()
+        t0 = time.time()
+        if not STATE["proces"]:
+            try:
+                rep, slike, warn = _analiza(kind, a)
+            finally:
+                oslobodi()
         else:
-            rep, slike, warn = service("png").analyze(a["name"], a["data"], a["mode"])
+            vrsta, val = _u_procesu(kind, a, STATE["device"])
+            if vrsta == "torch" and STATE["device"] == "mps":
+                # Apple GPU: ako neka operacija ne radi, ista analiza ide na CPU i server ostaje na CPU
+                print(f"!! analiza na mps-u nije uspjela ({val}); ponavljam na CPU", flush=True)
+                STATE["device"] = "cpu"
+                vrsta, val = _u_procesu(kind, a, "cpu")
+            if vrsta == "izlaz":
+                raise SystemExit(val)
+            if vrsta in ("torch", "greska"):
+                raise RuntimeError(val)
+            rep, slike, warn = val
     rep["trajanje_s"] = round(time.time() - t0, 1)
+    rep["uredjaj"] = STATE["device"]
     return {"ok": True, "izvjestaj": rep, "slike": slike, "upozorenja": warn}
 
 
@@ -441,10 +529,12 @@ def posao_novi(kind):
             JOBS.pop(k)                                          # stari poslovi ne drze memoriju
         JOBS[jid] = job
 
-    def work():
+    def pocni():
         job["stanje"], job["pocetak"] = "radi", time.time()
+
+    def work():
         try:
-            job["rezultat"] = run(kind, a); job["stanje"] = "gotovo"
+            job["rezultat"] = run(kind, a, pocni); job["stanje"] = "gotovo"
         except SystemExit as e:
             job["greska"], job["stanje"] = str(e), "greska"
         except Exception as e:
@@ -480,9 +570,13 @@ def frontend(path="index.html"):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--device", default="cpu", help="cpu ili cuda (cuda: ne pokretati dok grafička trenira)")
+    ap.add_argument("--device", default="auto", help="auto | cpu | cuda | mps (auto: cuda, pa Apple GPU, pa cpu)")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=5050)   # 5000 na Macu drzi AirPlay
+    ap.add_argument("--bez-procesa", action="store_true",
+                    help="analiza u procesu servera (modeli ostaju ucitani, ali memorija se ne vraca)")
     a = ap.parse_args()
-    STATE["device"] = a.device
+    STATE["device"] = izaberi_uredjaj(a.device)
+    STATE["proces"] = not a.bez_procesa
+    print(f"== uredjaj za analizu: {STATE['device']}", flush=True)
     app.run(host=a.host, port=a.port, threaded=True)

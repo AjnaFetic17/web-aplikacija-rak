@@ -78,4 +78,6 @@ echo "== server: http://127.0.0.1:$PORT  (Ctrl+C za kraj)"
 # browser se otvara tek kad server stvarno odgovara
 ( for i in $(seq 60); do curl -fs "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1 && break; sleep 1; done
   open "http://127.0.0.1:$PORT" >/dev/null 2>&1 || true ) &
-exec ./.venv/bin/python -B backend/api_server.py --port "$PORT"
+export PYTORCH_ENABLE_MPS_FALLBACK=1   # op koji Apple GPU nema ide na CPU umjesto greske
+# UREDJAJ=auto (podrazumijevano): Apple GPU ako prodje probu, inace CPU.  UREDJAJ=cpu ./pokreni.command = uvijek CPU
+exec ./.venv/bin/python -B backend/api_server.py --port "$PORT" --device "${UREDJAJ:-auto}"

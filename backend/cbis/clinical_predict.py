@@ -77,10 +77,19 @@ def preprocess(raw, hires_long=2048):
 
 
 _CACHE = {}
+_MREZE = {}   # (putanja, uredjaj) -> model: svaki checkpoint u memoriji samo jednom, za sve kombinacije postavki
+
+
+def _mreza(path, dev):
+    from evaluate import load_checkpoint
+    k = (str(path), str(dev))
+    if k not in _MREZE:
+        _MREZE[k] = load_checkpoint(str(path), dev)
+    return _MREZE[k]
 
 
 def load_models(dev, types, mass_mode="standard"):
-    from evaluate import load_checkpoint
+    load_checkpoint = _mreza   # ranije je svaka kombinacija (vrste, rezim) ucitavala svoju kopiju istih modela
     key = (str(dev), tuple(types), mass_mode)
     if key in _CACHE:
         return _CACHE[key]
@@ -94,8 +103,11 @@ def load_models(dev, types, mass_mode="standard"):
         import torch
         import cbis_candcls as CC
         M["mass"]["extra_m1"] = [load_checkpoint(str(p), dev)[0] for p in SENS_MASS["maps"][1:]]
-        cm = CC.build_cls(); cm.load_state_dict(torch.load(SENS_MASS["cls"], map_location="cpu", weights_only=False)["model"])
-        M["mass"]["cls"] = cm.to(dev).eval()
+        k = (str(SENS_MASS["cls"]), str(dev))
+        if k not in _MREZE:
+            cm = CC.build_cls(); cm.load_state_dict(torch.load(SENS_MASS["cls"], map_location="cpu", weights_only=False)["model"])
+            _MREZE[k] = cm.to(dev).eval()
+        M["mass"]["cls"] = _MREZE[k]
     _CACHE[key] = M
     return M
 

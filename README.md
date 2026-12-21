@@ -12,69 +12,131 @@ Ovo je samostalna kopija aplikacije iz projekta `AjnaTest/Unet-2-vrste-raka-2025
 
 ---
 
-## Pokretanje na Macu
+## Pokretanje
 
-Treba: **Python 3.11 ili 3.12**, **git**, i **GitHub CLI** (`gh`) jer je repo privatan pa se modeli
-preuzimaju prijavljeni.
+Repo je **privatan**: za kloniranje i preuzimanje modela treba GitHub nalog kojem je autorica
+dala pristup. Modeli (`.pth`) nisu u gitu nego u prilozima uz izdanja repoa; skripta za pokretanje
+ih sama preuzme i provjeri (sha256) pri prvom pokretanju.
 
-> **Preporuka je `uv`.** `pokreni.command` ga koristi kad postoji: uv donosi svoj Python 3.12 i
-> instalira pakete bez pipa, pa ne zavisi od Pythona na sistemu. To je bitno iz dva razloga:
->
-> - Python **3.13 ne radi** sa ovim verzijama paketa (nemaju gotove pakete za njega, pip bi gradio
->   `scipy` iz izvora i pao na `metadata-generation-failed`).
-> - brew Python na nekim Macovima ima pokvaren XML modul (`pyexpat`): tada `platform.mac_ver()`
->   vraća prazno i pip puca već pri pravljenju `.venv`-a (`ValueError: invalid literal for int()`
->   u `truststore/_macos.py`).
->
-> Bez uv-a skripta bira `python3.12`/`python3.11`, provjeri da mu XML radi, i ako ne radi kaže
-> `brew install uv` umjesto da padne usred instalacije.
+Oba sistema rade isto: **prvo pokretanje** napravi okruženje `.venv` i instalira pakete (par minuta,
+~1 GB), preuzme osnovne modele (~1,4 GB), digne server i otvori <http://127.0.0.1:5050> čim server
+odgovori. **Svako sljedeće** pokretanje kreće za nekoliko sekundi. Server se gasi sa `Ctrl+C` u
+prozoru u kojem radi.
+
+| | Windows 10/11 | macOS |
+|---|---|---|
+| Pokretanje | `pokreni.bat` (dvoklik ili iz terminala) | `./pokreni.command` (ili dvoklik u Finderu) |
+| Python | 3.11 ili 3.12, ili `uv` (donosi svoj 3.12) | isto; preporuka `uv` |
+| Uređaj za analizu | CPU | Apple GPU (MPS) ako prođe probu, inače CPU |
+
+> **Python 3.13 ne radi** sa ovim verzijama paketa (nema gotovih paketa za `scipy`/`numpy`, pip bi
+> ih gradio iz izvora i pao). Obje skripte zato same biraju 3.12 ili 3.11 i postojeći `.venv` na
+> drugoj verziji naprave ponovo. Najjednostavnije je instalirati **`uv`**: tada sistemski Python
+> uopšte nije bitan.
+
+### Windows
+
+U PowerShellu (jednom):
+
+```powershell
+winget install --id Git.Git -e
+winget install --id GitHub.cli -e
+winget install --id astral-sh.uv -e
+```
+
+Zatvoriti i ponovo otvoriti PowerShell (da vidi nove programe), pa:
+
+```powershell
+gh auth login
+gh repo clone AjnaFetic17/web-aplikacija-rak
+cd web-aplikacija-rak
+.\pokreni.bat
+```
+
+Bez `uv`-a `pokreni.bat` traži Python 3.12/3.11 preko `py` launchera (`winget install Python.Python.3.12`).
+Drugi port: `$env:PORT=5051; .\pokreni.bat`.
+
+### macOS
+
+U Terminalu (jednom; treba [Homebrew](https://brew.sh)):
 
 ```bash
 brew install uv git gh
-gh auth login                      # jednom, GitHub nalog
-git clone https://github.com/AjnaFetic17/web-aplikacija-rak.git   # ~400 MB, demo snimci su unutra
+gh auth login
+gh repo clone AjnaFetic17/web-aplikacija-rak
 cd web-aplikacija-rak
-python3 preuzmi_modele.py          # modeli (~1,4 GB) + osjetljivi rezim (~1,6 GB)
-./pokreni.command                  # napravi .venv, instalira pakete, digne server
+./pokreni.command
 ```
 
-`pokreni.command` se može i dvokliknuti u Finderu. Otvara se <http://127.0.0.1:5050> čim server odgovori.
+Ako Mac ne da pokrenuti skriptu (nepoznat razvijač): `chmod +x pokreni.command && ./pokreni.command`.
 
 > Port je **5050**, ne 5000: na Macu port 5000 drži AirPlay Receiver i vraća
 > „Access to 127.0.0.1 was denied — HTTP ERROR 403". Drugi port: `PORT=5051 ./pokreni.command`.
-Prvo pokretanje pravi `.venv` i instalira pakete (par minuta); svako sljedeće kreće odmah.
 
-Ako Mac traži potvrdu za `pokreni.command` (nepoznat razvijač), u Terminalu:
+> brew Python na nekim Macovima ima pokvaren XML modul (`pyexpat`): tada `platform.mac_ver()` vraća
+> prazno i pip puca već pri pravljenju `.venv`-a (`ValueError: invalid literal for int()` u
+> `truststore/_macos.py`). Skripta to provjeri unaprijed i kaže `brew install uv` umjesto da padne
+> usred instalacije.
+
+### Režim „Blago osjetljivi" (nije obavezan)
+
+Treba još ~1,6 GB modela. Preuzimaju se ručno, kad okruženje već postoji:
+
+```powershell
+.\.venv\Scripts\python preuzmi_modele.py --sta osjetljivi      # Windows
+```
 
 ```bash
-chmod +x pokreni.command && ./pokreni.command
+./.venv/bin/python preuzmi_modele.py --sta osjetljivi            # macOS
 ```
+
+Bez njih aplikacija radi normalno, samo taj režim ne nudi.
 
 ### Ručno, bez skripte
 
 ```bash
-python3.12 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
-export TORCH_HOME="$PWD/.torch"
-./.venv/bin/python -B backend/api_server.py --port 5050
+uv venv --python 3.12 .venv && uv pip install --python .venv -r requirements.txt
+python preuzmi_modele.py --sta modeli
+export TORCH_HOME="$PWD/.torch"               # Windows: $env:TORCH_HOME="$PWD\.torch"
+.venv/bin/python -B backend/api_server.py --port 5050 --device auto   # Windows: .venv\Scripts\python
 ```
 
 ---
 
-## Koliko traje (CPU)
+## Uređaj i trajanje
 
-Aplikacija radi na CPU. Na Apple Silicon je otprilike kao na testiranom Windows laptopu, na starijem
-Intel Macu sporije.
+Server sam bira uređaj (`--device auto`): CUDA ako postoji, zatim **Apple GPU (MPS)** ako kratka
+proba sa 2D i 3D konvolucijom prođe, inače CPU. Koji je izabran piše u prozoru servera
+(`== uredjaj za analizu: …`), u gornjem desnom uglu aplikacije i u izvještaju (`uredjaj`).
 
-| Analiza | Trajanje |
-|---|---|
-| Jedan presjek pluća (PNG) | 5–10 s |
-| CT serija (117–133 presjeka) | 3–4 min |
-| Mamografija, dvije projekcije, mase + kalcifikacije | 3–4 min |
+- Ako neka analiza na MPS-u pukne, server je **ponovi na CPU** i do kraja rada ostaje na CPU, pa
+  korisnik dobije rezultat u svakom slučaju.
+- Pragovi su određeni i provjereni na CPU i CUDA. Na MPS-u se brojevi mogu razlikovati u zadnjim
+  decimalama, pa granični slučaj (skor tik uz prag) može ispasti drugačije. Za tačno ponašanje kao
+  u radu: `UREDJAJ=cpu ./pokreni.command` (Windows: `$env:UREDJAJ="cpu"; .\pokreni.bat`).
+- 3D konvolucije su na CPU Apple Silicon Maca višestruko sporije nego na x86 CPU: ista CT serija
+  koja na Windows laptopu traje nekoliko minuta trajala je na MacBook Airu (CPU) više od 30 minuta.
+  Zato je na Macu podrazumijevani uređaj Apple GPU.
 
-Ekran čekanja pokazuje napredak; analiza se radi kao posao u pozadini pa osvježavanje stranice
-ne prekida obradu.
+Izmjereno na Windows laptopu, CPU (10 niti). „≤ 3,9 GB" je najveći vrh od tri posla poslana zajedno (PNG, dojka, CT 0747); CT 0337 je mjeren sam.
 
-MPS (Appleov GPU) se **ne** koristi: pragovi su provjereni na CPU i CUDA, na MPS-u nisu mjereni.
+| Analiza | Trajanje | Vrh RAM-a (proces analize) |
+|---|---|---|
+| Jedan presjek pluća (PNG) | ~6 s (sa učitavanjem modela) | nije zasebno mjereno |
+| CT serija (133 presjeka, demo 0747) | ~3,5 min | ≤ 3,9 GB |
+| CT serija (117 presjeka, demo 0337) | ~4,3 min | ~4,0 GB |
+| Mamografija, CC + MLO, mase | ~2 min | ≤ 3,9 GB |
+
+Svaka analiza radi u **zasebnom procesu** koji se ugasi kad završi, pa operativni sistem vrati svu
+memoriju: server između analiza drži ~0,3 GB. (Dok je sve radilo u procesu servera, server je
+poslije jednog CT-a i jedne dojke trajno držao ~4,7 GB, jer alokator ne vraća oslobođenu memoriju —
+na Macu sa 8 GB to je značilo swap i analize od pola sata.) Modeli se zato učitavaju pri svakoj
+analizi; to traje nekoliko sekundi. Za računar sa mnogo RAM-a: `--bez-procesa` drži modele učitane.
+Za CT treba **bar 8 GB RAM-a**, uz što manje drugih otvorenih programa.
+
+Analize idu jedna po jedna. Posao koji čeka je „u redu" (vidi se koliko ih je ispred), a sat mu
+krene tek kad stvarno počne. Analiza radi kao posao u pozadini: promjena taba, osvježavanje ili
+zatvaranje stranice je ne prekidaju, a otvorena stranica pokupi rezultat (server ga čuva sat vremena).
 
 ---
 
@@ -113,7 +175,8 @@ backend/lidc/runs/         modeli za pluća + eval JSON-i sa radnim tačkama
 demo/                      primjeri i izmjereni izlazi
 modeli.json                spisak priloga uz izdanje: odredište, veličina, sha256
 preuzmi_modele.py          preuzima priloge kroz `gh` i provjerava sha256
-pokreni.command            pravi .venv, provjerava modele, diže server
+pokreni.command            macOS: pravi .venv, preuzme/provjeri modele, diže server
+pokreni.bat                Windows: isto
 ```
 
 Pragovi i izmjerene vrijednosti se **čitaju iz JSON-a uz modele**, nisu prepisani u kod — zato su
