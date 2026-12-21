@@ -1,5 +1,6 @@
 # Verzije su one na kojima su izmjereni rezultati u radu (Windows, CPU).
-# torch 2.9 na Macu dolazi i sa MPS-om, ali se aplikacija pokrece na CPU (pragovi su provjereni na CPU/GPU, ne na MPS).
+# torch 2.9 na Macu dolazi sa MPS-om (Apple GPU); server ga koristi uz povratak na CPU, vidi README.
+# matplotlib, scikit-learn i tqdm uvozi kod obrade (evaluate.py, stage2_eval.py, malig_2d.py...).
 Flask==3.1.0
 Werkzeug==3.1.3
 numpy==1.26.4
@@ -10,3 +11,6 @@ pandas==2.3.0
 torch==2.9.0
 torchvision==0.24.0
 pillow==10.4.0
+matplotlib==3.9.1
+scikit-learn==1.5.1
+tqdm==4.67.1

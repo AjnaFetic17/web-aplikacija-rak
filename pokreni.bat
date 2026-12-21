@@ -3,7 +3,7 @@ rem pokreni.bat - dvoklik na Windowsu: napravi okruzenje ako ga nema, provjeri m
 rem Isto kao pokreni.command na Macu. Okruzenje ide preko uv ako postoji, inace preko Pythona 3.12/3.11.
 setlocal EnableExtensions
 cd /d "%~dp0"
-set "UVOZ=import flask, numpy, cv2, torch, torchvision, pydicom, scipy, pandas"
+set "UVOZ=import flask, numpy, cv2, torch, torchvision, pydicom, scipy, pandas, matplotlib, sklearn, tqdm"
 set "VPY=.venv\Scripts\python.exe"
 
 rem postojeci .venv koji nije na 3.11/3.12 se pravi ponovo (verzije paketa nemaju gotove pakete za 3.13)

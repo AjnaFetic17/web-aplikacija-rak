@@ -7,7 +7,7 @@
 set -e
 cd "$(dirname "$0")"
 
-UVOZ="import flask, numpy, cv2, torch, torchvision, pydicom, scipy, pandas"
+UVOZ="import flask, numpy, cv2, torch, torchvision, pydicom, scipy, pandas, matplotlib, sklearn, tqdm"
 verzija() { "$1" -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null; }
 zdrav() { "$1" -c 'import plistlib, platform; assert platform.mac_ver()[0]' 2>/dev/null; }
 
