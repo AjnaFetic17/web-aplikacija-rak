@@ -347,6 +347,10 @@ def parse(kind, req):
             raise BadRequest("snimci su od razlicitih pacijentkinja (" + "; ".join(
                 f"{k}: {', '.join(v)}" for k, v in oznake.items() if k is not None) +
                 "). Jedna analiza je za jednu pacijentkinju — posalji svaku posebno.")
+        if len(files) > 1 and None in oznake and req.form.get("ista_pacijentkinja") != "1":
+            raise BadRequest("za snimke " + ", ".join(oznake[None]) + " nema oznake pacijentkinje (PatientID ili P_xxxxx "
+                             "u imenu), pa se ne moze provjeriti da su svi iste pacijentkinje; potvrdi to poljem "
+                             "ista_pacijentkinja=1 ili posalji snimke posebno")
         mode = req.form.get("mode", "skrining")
         types = [t for t in req.form.get("types", "mass,calc").split(",") if t]
         mass_mode = req.form.get("rezim_mase", "standard")
@@ -601,7 +605,11 @@ def frontend(path="index.html"):
         return fail("nepoznata ruta", 404)
     if not DIST.exists():
         return fail("frontend nije izgradjen: u frontend/ pokreni `npm install` i `npm run build`", 404)
-    return send_from_directory(DIST, path if (DIST / path).is_file() else "index.html")
+    f = path if (DIST / path).is_file() else "index.html"
+    r = send_from_directory(DIST, f)
+    if f == "index.html":
+        r.headers["Cache-Control"] = "no-cache"          # nova verzija interfejsa odmah, bez starog iz kesa
+    return r
 
 
 if __name__ == "__main__":

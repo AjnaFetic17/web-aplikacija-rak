@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { BreastSummary, Button, LesionViewer, Notice, SegmentedControl, StatusBadge, UploadZone } from "../ds/index.js";
 import { useAnalysis } from "../useAnalysis.js";
+import { oznakaPacijentkinje } from "../pacijentkinja.js";
 import { broj, download, downloadB64, png } from "../api.js";
 import { ErrorNotice, FileList, ResultNotices, Waiting } from "./shared.jsx";
 import { ChoiceList, Foot, PageHead, Pipeline, ScoreScale, Stepper } from "./parts.jsx";
@@ -39,9 +40,21 @@ export default function DojkaScreen({ modeli, apiState, health }) {
   const res = an.st.phase === "done" ? an.st.result : null;
   const ref = modeli?.dojka;
   const nonDicom = files.some((f) => !f.name.toLowerCase().endsWith(".dcm"));
-  // oznaka pacijentkinje iz imena fajla (CBIS: P_00066_LEFT_CC); server provjerava i DICOM zaglavlje
-  const pacijentkinje = [...new Set(files.map((f) => (f.name.match(/P_\d{3,}/) || [])[0]).filter(Boolean))];
+  // oznaka pacijentkinje iz DICOM zaglavlja ili imena fajla (pacijentkinja.js); server provjerava ponovo
+  const [oznake, setOznake] = useState([]);
+  const [potvrda, setPotvrda] = useState(false);
+  useEffect(() => {
+    let ziv = true;
+    Promise.all(files.map(oznakaPacijentkinje)).then((o) => { if (ziv) setOznake(o); });
+    setPotvrda(false);
+    return () => { ziv = false; };
+  }, [files]);
+  const spremno = oznake.length === files.length;
+  const pacijentkinje = [...new Set(oznake.filter(Boolean))];
   const vise = pacijentkinje.length > 1;
+  // bez oznake (npr. PNG/JPG) identitet se ne moze provjeriti: uz vise snimaka trazi se potvrda
+  const bezOznake = files.length > 1 && spremno && !vise && oznake.some((o) => !o);
+  const blokirano = !spremno || vise || (bezOznake && !potvrda);
   const cur = an.busy || res ? 2 : Math.min(step, 1);   // greska ili prekid: nazad na postavke, gdje se vidi poruka
 
   function run() {
@@ -50,6 +63,7 @@ export default function DojkaScreen({ modeli, apiState, health }) {
     fd.append("mode", mode);
     fd.append("types", types === "oba" ? "mass,calc" : types);
     fd.append("rezim_mase", hasMass && sensOk ? massMode : "standard");
+    if (bezOznake && potvrda) fd.append("ista_pacijentkinja", "1");
     fd.append("model", "odvojeni");                    // kombinovani jos nije zapakovan (API vraca 501)
     setStep(2);
     an.start(fd);
@@ -81,11 +95,16 @@ export default function DojkaScreen({ modeli, apiState, health }) {
           {files.length
             ? <FileList files={files} describe={(f) => guess(f.name)} onRemove={(i) => setFiles((f) => f.filter((_, k) => k !== i))} />
             : <p className="empty-line">Nema dodanih snimaka</p>}
-          {vise ? <Notice kind="warn" title="Snimci različitih pacijentkinja">Dodani su snimci {pacijentkinje.join(", ")}. Jedna analiza je za jednu pacijentkinju: uklonite snimke koji ne pripadaju i ostale pošaljite posebno.</Notice> : null}
+          {vise ? <Notice kind="warn" title="Snimci različitih pacijentkinja">Dodani su snimci {pacijentkinje.length} pacijentkinje ({pacijentkinje.join(", ")}). Jedna analiza je za jednu pacijentkinju: uklonite snimke koji ne pripadaju i ostale pošaljite posebno.</Notice> : null}
+          {bezOznake ? (
+            <Notice kind="warn" title="Pacijentkinja se ne može provjeriti">
+              Za {oznake.filter((o) => !o).length === 1 ? "jedan snimak" : "neke snimke"} nema oznake pacijentkinje (DICOM bez PatientID ili slika bez oznake u imenu).
+              <label className="scr__potvrda"><input type="checkbox" checked={potvrda} onChange={(e) => setPotvrda(e.target.checked)} /> Svi snimci su iste pacijentkinje</label>
+            </Notice>) : null}
           {nonDicom ? <Notice kind="warn" title="Ulaz nije DICOM">Kod PNG i JPG snimaka obrada i bitna dubina nisu poznati, pa je pouzdanost manja nego na testu. Strana i pogled se čitaju iz imena fajla (npr. LEFT_CC).</Notice> : null}
         </section>
         <div className="navbar">
-          <Button domain="dojka" disabled={!files.length || vise} onClick={() => setStep(1)}>Dalje · postavke</Button>
+          <Button domain="dojka" disabled={!files.length || blokirano} onClick={() => setStep(1)}>Dalje · postavke</Button>
           <span className="navbar__hint">{files.length ? `${files.length} ${files.length === 1 ? "snimak" : "snimka"} spremno` : "Dodajte bar jedan snimak"}</span>
         </div>
         <Notice kind="info" title="Validirano samo na CBIS-DDSM">Skenirani film. Na drugim uređajima tačnost nije mjerena.</Notice>
