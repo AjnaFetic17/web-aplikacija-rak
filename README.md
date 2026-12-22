@@ -15,12 +15,12 @@ podataka, trening i evaluaciju nije ovdje.
 
 ## Pokretanje
 
-Repo je **privatan**: za kloniranje i preuzimanje modela treba GitHub nalog kojem je autorica
-dala pristup. Modeli (`.pth`) nisu u gitu nego u prilozima uz izdanja repoa; skripta za pokretanje
-ih sama preuzme i provjeri (sha256) pri prvom pokretanju.
+Repo je **javan**: za kloniranje i preuzimanje modela ne treba GitHub nalog. Modeli (`.pth`) nisu
+u gitu nego u prilozima uz izdanja repoa; skripta za pokretanje ih sama preuzme i provjeri (sha256)
+pri prvom pokretanju.
 
 Oba sistema rade isto: **prvo pokretanje** napravi okruženje `.venv` i instalira pakete (par minuta,
-~1 GB), preuzme osnovne modele (~1,4 GB), digne server i otvori <http://127.0.0.1:5050> čim server
+~1 GB), preuzme osnovne modele (~1,4 GB) i kombinovani model (~0,2 GB), digne server i otvori <http://127.0.0.1:5050> čim server
 odgovori. **Svako sljedeće** pokretanje kreće za nekoliko sekundi. Server se gasi sa `Ctrl+C` u
 prozoru u kojem radi.
 
@@ -41,15 +41,13 @@ U PowerShellu (jednom):
 
 ```powershell
 winget install --id Git.Git -e
-winget install --id GitHub.cli -e
 winget install --id astral-sh.uv -e
 ```
 
 Zatvoriti i ponovo otvoriti PowerShell (da vidi nove programe), pa:
 
 ```powershell
-gh auth login
-gh repo clone AjnaFetic17/web-aplikacija-rak
+git clone https://github.com/AjnaFetic17/web-aplikacija-rak.git
 cd web-aplikacija-rak
 .\pokreni.bat
 ```
@@ -62,9 +60,8 @@ Drugi port: `$env:PORT=5051; .\pokreni.bat`.
 U Terminalu (jednom; treba [Homebrew](https://brew.sh)):
 
 ```bash
-brew install uv git gh
-gh auth login
-gh repo clone AjnaFetic17/web-aplikacija-rak
+brew install uv git
+git clone https://github.com/AjnaFetic17/web-aplikacija-rak.git
 cd web-aplikacija-rak
 ./pokreni.command
 ```
@@ -92,6 +89,25 @@ Treba još ~1,6 GB modela. Preuzimaju se ručno, kad okruženje već postoji:
 ```
 
 Bez njih aplikacija radi normalno, samo taj režim ne nudi.
+
+### Kombinovani model (MIX v4)
+
+U koraku „Postavke“ polje **Model** nudi *Posebni (usvojeni)* i *Kombinovani (MIX v4)*. Kombinovani
+je jedan ResNet34-UNet za dojku i pluća. U radu **nije usvojen**, jer hipoteza H4 nije prihvaćena:
+na CBIS testu promašuje više masa (29,7 % naspram 17,6 %, sistem sa fazom 2), a na pronađenim CT
+nodulima procjena malignosti ima AUC 0,845 naspram 0,907 posebnih modela. U aplikaciji je zato
+samo za poređenje; podrazumijevani su posebni modeli, a izvještaj kombinovanog modela nosi to
+upozorenje.
+
+| Ulaz | Šta radi kombinovani model |
+|---|---|
+| Mamografija | faza 1 za mase je MIX v4, faza 2 ista (v2); pragovi sa validacije (`runs/mix_v4/klinika_mase/clinical_config.json`). Kalcifikacije idu iz posebnog modela, jer MIX nije učio na njima. Blago osjetljivi režim mase postoji samo uz posebni model. |
+| CT serija | detekcija je ista (3D sistem); malignost pronađenih nodula daje MIX v4 (isječak 162 px, 5 presjeka, 3 kanala), pragovi sa validacije (`ct_test_mix4.json`). |
+| PNG presjek | ne nudi se: MIX v4 nije evaluiran na PNG presjeku (server vraća 501). |
+
+Obrada je ista kao u evaluaciji MIX v4: za mase je provjerena na 20 test snimaka
+(`check_breast_equivalence_kombinirani`), a za CT na nalazima iz evaluacije
+(`clinical_predict_ct.mix_logit` prema `lidc_full_crops.det_logits`).
 
 ### Ručno, bez skripte
 
@@ -175,7 +191,7 @@ runs/                      modeli za dojku (faza 1 i 2) + clinical_config.json s
 backend/lidc/runs/         modeli za pluća + eval JSON-i sa radnim tačkama
 demo/                      primjeri i izmjereni izlazi
 modeli.json                spisak priloga uz izdanje: odredište, veličina, sha256
-preuzmi_modele.py          preuzima priloge kroz `gh` i provjerava sha256
+preuzmi_modele.py          preuzima priloge (HTTPS ili `gh`) i provjerava sha256
 pokreni.command            macOS: pravi .venv, preuzme/provjeri modele, diže server
 pokreni.bat                Windows: isto
 ```
@@ -202,8 +218,9 @@ se preskaču, pa se prekinuto preuzimanje nastavlja.
 |---|---|---|---|
 | `--sta modeli` | `modeli-v1` | ~1,4 GB | bez ovoga aplikacija ne radi |
 | `--sta osjetljivi` | `modeli-v2` | ~1,6 GB | režim „Blago osjetljivi" za mase |
+| `--sta kombinirani` | `modeli-v3` | ~0,2 GB | kombinovani model MIX v4 (poređenje) |
 
-Bez argumenta skripta povlači obje grupe (~3,0 GB). Demo snimci nisu među prilozima — oni su u repou.
+Bez argumenta skripta povlači sve tri grupe (~3,2 GB). Demo snimci nisu među prilozima — oni su u repou.
 
 | Sistem | Model |
 |---|---|
@@ -212,6 +229,7 @@ Bez argumenta skripta povlači obje grupe (~3,0 GB). Demo snimci nisu među pril
 | CT pluća | detektor `det3d_v3` + faza 2 `fpr3d_u48/u32/u32s3` (`fpr_union`) |
 | CT, malignost | `malig3d` + `malig2d/ct_v4` (kombinacija v5) |
 | Presjek pluća (PNG) | `png_det/det_best` + `png_det2/fpr_best`, malignost `malig2d/png_v4` |
+| Kombinovani (nije usvojen) | `mix_v4` — mamografija (`runs/mix_v4/best_model.pth`) i CT (`backend/lidc/runs/mix_v4/best.pth`) |
 | Mamografija, mase — blago osjetljivi | + `patch_mass_neg`, `patch_mass_r34_c`, `patch_mass_r50b`, `candcls/cls_v2_best` |
 
 Uz njih ide i ImageNet ResNet34 iz torchvision keša (`.torch/`), da prvo pokretanje radi bez interneta.

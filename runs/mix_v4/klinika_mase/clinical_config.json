@@ -1,0 +1,23 @@
+{
+  "seg_threshold": 0.75,
+  "det_threshold": 0.5,
+  "topk": 3,
+  "cls_topk": 3,
+  "context": 2.0,
+  "min_side": 512,
+  "cls_logit_threshold_balanced": 0.60809326171875,
+  "cls_logit_threshold_sens90": -1.1337013244628906,
+  "breast_auc_val": 0.8737262737262738,
+  "breast_auc_test": 0.8395767195767195,
+  "test_bal": {
+    "sens": 0.5714285714285714,
+    "spec": 0.9733333333333334
+  },
+  "test_s90": {
+    "sens": 0.8253968253968254,
+    "spec": 0.6666666666666666
+  },
+  "test_dice": 0.5576535730989116,
+  "test_miss": 0.29707112970711297,
+  "source_eval": "D:/Ajna/MIX2026/ev_mass_mix_v4.json"
+}

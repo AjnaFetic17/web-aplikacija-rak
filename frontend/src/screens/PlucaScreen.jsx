@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Button, LesionViewer, NoduleTable, Notice, SegmentedControl, UploadZone } from "../ds/index.js";
 import { useAnalysis } from "../useAnalysis.js";
 import { broj, download, downloadB64, png, posto, velicina } from "../api.js";
-import { ErrorNotice, FileList, ResultNotices, Waiting } from "./shared.jsx";
+import { ErrorNotice, FileList, ModelField, ResultNotices, Waiting } from "./shared.jsx";
 import { CandidateDots, ChoiceList, Foot, PageHead, Pipeline, Stepper } from "./parts.jsx";
 
 const MODE_TXT = { standardni: "standardna", osjetljiv: "osjetljiva", vrlo_osjetljiv: "vrlo osjetljiva", stroga: "stroga", standardna: "standardna", osjetljiva: "osjetljiva" };
@@ -18,7 +18,7 @@ const PNG_MODES = [
 ];
 const KORACI = ["Snimak", "Postavke", "Rezultat"];
 
-export default function PlucaScreen({ modeli, apiState }) {
+export default function PlucaScreen({ modeli, apiState, health }) {
   // poslije osvjezavanja otvori onaj ulaz cija analiza se nastavlja (useAnalysis je pamti u sesiji)
   const [input, setInput] = useState(() => {
     try { return !sessionStorage.getItem("analiza:ct") && sessionStorage.getItem("analiza:pluca-presjek") ? "png" : "ct"; }
@@ -28,6 +28,7 @@ export default function PlucaScreen({ modeli, apiState }) {
   const [pngFile, setPngFile] = useState(null);
   const [ctMode, setCtMode] = useState("standardni");
   const [pngMode, setPngMode] = useState("standardna");
+  const [ctModel, setCtModel] = useState("odvojeni");
   const [step, setStep] = useState(0);
   const anCt = useAnalysis("ct"), anPng = useAnalysis("pluca-presjek");
   const isCt = input === "ct";
@@ -35,10 +36,12 @@ export default function PlucaScreen({ modeli, apiState }) {
   const res = an.st.phase === "done" ? an.st.result : null;
   const url = useMemo(() => (pngFile ? URL.createObjectURL(pngFile) : null), [pngFile]);
   useEffect(() => () => url && URL.revokeObjectURL(url), [url]);
+  const komb = ctModel === "kombinirani" && health?.modeli?.kombinirani === true;
   const cur = an.busy || res ? 2 : Math.min(step, 1);   // greska ili prekid: nazad na postavke, gdje se vidi poruka
 
   function run() {
     const fd = new FormData(); fd.append("file", file); fd.append("mode", mode);
+    fd.append("model", isCt && komb ? "kombinirani" : "odvojeni");
     setStep(2); an.start(fd);
   }
   function go(i) { an.reset(); setStep(i); }
@@ -84,14 +87,16 @@ export default function PlucaScreen({ modeli, apiState }) {
       <div className="step anim-rise">
         <section className="card" aria-label="Postavke">
           <div className="card__h">
-            <h2>Radna tačka</h2>
+            <h2>Radna tačka i model</h2>
             <p>Radna tačka je prag druge faze: mijenja samo koliko se nalaza prijavljuje, ne i model. Brojevi su izmjereni na testnom skupu LIDC-IDRI.</p>
           </div>
           <ChoiceList label="Radna tačka" value={mode} onChange={isCt ? setCtMode : setPngMode} options={modeOpts} />
+          <ModelField vrsta={isCt ? "ct" : "png"} value={ctModel} onChange={setCtModel} health={health} modeli={modeli} />
           <dl className="recap">
             <div><dt>Ulaz</dt><dd>{isCt ? "CT serija" : "Jedan presjek"}</dd></div>
             <div><dt>Fajl</dt><dd style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{file ? file.name : "—"}</dd></div>
             <div><dt>Radna tačka</dt><dd>{MODE_TXT[mode]}</dd></div>
+            <div><dt>Model</dt><dd>{isCt && komb ? "Kombinovani (MIX v4)" : "Posebni"}</dd></div>
           </dl>
         </section>
         <div className="navbar">

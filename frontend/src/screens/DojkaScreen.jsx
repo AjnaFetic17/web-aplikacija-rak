@@ -3,7 +3,7 @@ import { BreastSummary, Button, LesionViewer, Notice, SegmentedControl, StatusBa
 import { useAnalysis } from "../useAnalysis.js";
 import { oznakaPacijentkinje } from "../pacijentkinja.js";
 import { broj, download, downloadB64, png } from "../api.js";
-import { ErrorNotice, FileList, ResultNotices, Waiting } from "./shared.jsx";
+import { ErrorNotice, FileList, ModelField, ResultNotices, Waiting } from "./shared.jsx";
 import { ChoiceList, Foot, PageHead, Pipeline, ScoreScale, Stepper } from "./parts.jsx";
 
 const STRANA = { LEFT: "lijeva", RIGHT: "desna" };
@@ -32,10 +32,12 @@ export default function DojkaScreen({ modeli, apiState, health }) {
   const [mode, setMode] = useState("skrining");
   const [types, setTypes] = useState("oba");
   const [massMode, setMassMode] = useState("standard");
+  const [model, setModel] = useState("odvojeni");
   const [step, setStep] = useState(0);
   const hasMass = types !== "calc";
   // Blago osjetljivi rezim trazi jos cetiri fajla modela; ako ih nema (npr. manji paket modela), ne nudi se.
-  const sensOk = health?.modeli?.dojka_mase_blago_osjetljivi !== false;
+  const komb = model === "kombinirani" && health?.modeli?.kombinirani === true;
+  const sensOk = health?.modeli?.dojka_mase_blago_osjetljivi !== false && !komb;
   const an = useAnalysis("dojka");
   const res = an.st.phase === "done" ? an.st.result : null;
   const ref = modeli?.dojka;
@@ -64,14 +66,14 @@ export default function DojkaScreen({ modeli, apiState, health }) {
     fd.append("types", types === "oba" ? "mass,calc" : types);
     fd.append("rezim_mase", hasMass && sensOk ? massMode : "standard");
     if (bezOznake && potvrda) fd.append("ista_pacijentkinja", "1");
-    fd.append("model", "odvojeni");                    // kombinovani jos nije zapakovan (API vraca 501)
+    fd.append("model", komb ? "kombinirani" : "odvojeni");
     setStep(2);
     an.start(fd);
   }
   function go(i) { an.reset(); setStep(i); }
   function novo() { an.reset(); setFiles([]); setStep(0); }
 
-  const rez = (m) => ref?.mass?.rezimi?.[m];
+  const rez = (m) => (komb ? modeli?.kombinirani?.mase?.rezimi?.[m] : ref?.mass?.rezimi?.[m]);   // mase
   const MODE_OPTS = [
     { value: "skrining", label: "Skrining", text: "Niži prag: propušta manje nalaza, ali daje više lažnih. Za traženje sumnjivih snimaka.",
       meta: rez("skrining") ? `CBIS test · osjetljivost ${broj(rez("skrining").sens)} · specifičnost ${broj(rez("skrining").spec)}` : undefined },
@@ -124,6 +126,7 @@ export default function DojkaScreen({ modeli, apiState, health }) {
             <SegmentedControl label="Vrsta lezije" value={types} onChange={setTypes} options={TYPES} />
             <span className="scr__hint">Kalcifikacije i mase traže se odvojenim modelima; „Obje“ pokreće oba i traje duže.</span>
           </div>
+          <ModelField vrsta="dojka" value={model} onChange={setModel} health={health} modeli={modeli} />
           <details className="adv">
             <summary>Napredne postavke</summary>
             <div className="adv__b">
@@ -133,14 +136,10 @@ export default function DojkaScreen({ modeli, apiState, health }) {
                   <SegmentedControl label="Režim mase" value={sensOk ? massMode : "standard"} onChange={setMassMode}
                     options={sensOk ? MASS_MODES : [MASS_MODES[0]]} />
                   <span className="scr__hint">{sensOk ? MASS_MODE_HINT[massMode]
+                    : komb ? "Uz kombinovani model radi samo standardni režim mase (blago osjetljivi je validiran samo za posebni model)."
                     : MASS_MODE_HINT.standard + " Blago osjetljivi režim nije dostupan: njegova četiri dodatna modela nisu na ovom računaru."}</span>
                 </div>
               ) : <p className="scr__hint">Režim mase se bira kad je uključena vrsta „Mase“ ili „Obje“.</p>}
-              <div className="scr__field">
-                <span className="scr__label">Model</span>
-                <SegmentedControl label="Model" value="odvojeni" onChange={() => {}} options={[{ value: "odvojeni", label: "Odvojeni (jedini spreman)" }]} />
-                <span className="scr__hint">Kombinovani model je evaluiran, ali još nije zapakovan sa pragovima sa validacije, pa se ne nudi.</span>
-              </div>
             </div>
           </details>
           <dl className="recap">
@@ -148,6 +147,7 @@ export default function DojkaScreen({ modeli, apiState, health }) {
             <div><dt>Režim</dt><dd>{mode === "skrining" ? "Skrining" : "Balansiran"}</dd></div>
             <div><dt>Vrsta lezije</dt><dd>{TYPES_TXT[types]}</dd></div>
             {hasMass ? <div><dt>Režim mase</dt><dd>{MASS_MODE_TXT[sensOk ? massMode : "standard"]}</dd></div> : null}
+            <div><dt>Model</dt><dd>{komb ? "Kombinovani (MIX v4)" : "Posebni"}</dd></div>
           </dl>
         </section>
         <div className="navbar">
@@ -183,7 +183,7 @@ export default function DojkaScreen({ modeli, apiState, health }) {
         title="Analiza mamografije"
         lead="Dvofazni ResNet34-UNet ocrtava mase i kalcifikacije na mamografiji i daje skor malignosti po dojci."
         facts={[{ label: "faze", value: "2", dom: true }, { label: "CPU", value: "~7 min/snimak" },
-          ref?.mass?.rezimi?.[mode] ? { label: "osjetljivost (CBIS)", value: broj(ref.mass.rezimi[mode].sens) } : null].filter(Boolean)} />
+          rez(mode) ? { label: "osjetljivost (CBIS)", value: broj(rez(mode).sens) } : null].filter(Boolean)} />
       <Stepper current={cur} onGo={an.busy ? null : go}
         steps={[
           { label: KORACI[0], detail: files.length ? `${files.length} ${files.length === 1 ? "snimak" : "snimka"}` : "nijedan snimak" },

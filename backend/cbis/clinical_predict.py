@@ -17,7 +17,13 @@ Rezimi po vrsti lezije:
 Mapa faze 1 se kvantizuje na uint8 kao sacuvane mape u evaluaciji (stage1_dump), da bi rezultat bio identican.
 Klasifikacija dojke: prosjek logita faze 1 i 2, pa prosjek CC i MLO; pragovi skrining (s90) i balansiran (Youden) sa val.
 
-    python clinical_predict.py --out izvjestaj snimak1.dcm snimak2.dcm [--mass-mode blago_osjetljivi]
+    python clinical_predict.py --out izvjestaj snimak1.dcm snimak2.dcm [--mass-mode blago_osjetljivi] [--model kombinirani]
+
+KOMBINIRANI model (vlasnica 18.10.2026: "usvoji da radi i segmentacija i klasifikacija"): mase iz MIX v4 (jedan model za
+dojku i pluca; faza 1 = MIX v4 sa sabranom prvom konvolucijom, faza 2 = ista v2), pragovi sa val iz
+D:/Ajna/MIX2026/mix_v4/klinika_mase/clinical_config.json (make_clinical_config.py nad ev_mass_mix_v4.json).
+MIX nije ucen na kalcifikacijama -> kalcifikacije i u kombiniranom rezimu idu iz posebnog modela v4.
+Blago osjetljivi rezim je validiran samo za odvojeni model. Kopija bez MIX-a: clinical_predict_bez_mix_2026-10-18.py.
 """
 import argparse
 import json
@@ -40,6 +46,26 @@ SENS_MASS = {"maps": [RUNS / "patch_mass_cosema" / "best_model.pth", RUNS / "pat
              "cls": RUNS / "candcls" / "cls_v2_best.pth", "thr_map": 0.3, "kmax": 15, "t": 2.0, "E": 2,
              "test": {"nadjeno": 0.837, "dice": 0.515, "standard_nadjeno": 0.824, "standard_dice": 0.527}}
 MASS_MODES = ("standard", "blago_osjetljivi")
+MIX_DIR = RUNS / "mix_v4"
+MODELS_KOMB = {
+    "mass": {"stage1": MIX_DIR / "best_model.pth", "stage2": RUNS / "stage2_mass_v2" / "best_model.pth",
+             "config": MIX_DIR / "klinika_mase" / "clinical_config.json",
+             "naziv": "masa", "boja": (0, 0, 255), "sistem": "mase: kombinirani MIX v4 (faza 1) + faza 2 v2 (ev_mass_mix_v4)"},
+    "calc": MODELS["calc"],
+}
+MIX_TEST = {"mase": {"S1_dice": 0.530, "S2_dice": 0.558, "AUC_po_dojci": 0.840, "promasaj": 0.297,
+                     "poseban_model": {"S2_dice": 0.527, "AUC_po_dojci": 0.859, "promasaj": 0.176}},
+            "izvor": "D:/Ajna/MIX2026/cmp_mix_v4_cbis.json"}
+MODEL_SETS = ("odvojeni", "kombinirani")
+
+
+def models_for(model="odvojeni"):
+    return MODELS_KOMB if model == "kombinirani" else MODELS
+
+
+def config_path(t, model="odvojeni"):
+    e = models_for(model)[t]
+    return e.get("config", e["stage2"].parent / "clinical_config.json")
 LIMITS = ("Validirano samo na CBIS-DDSM (skenirani film). Nije dijagnoza — alat za drugo misljenje. "
           "Na drugim uredjajima tacnost nije mjerena.")
 sig = lambda x: float(1.0 / (1.0 + np.exp(-x)))
@@ -88,17 +114,20 @@ def _mreza(path, dev):
     return _MREZE[k]
 
 
-def load_models(dev, types, mass_mode="standard"):
+def load_models(dev, types, mass_mode="standard", model="odvojeni"):
     load_checkpoint = _mreza   # ranije je svaka kombinacija (vrste, rezim) ucitavala svoju kopiju istih modela
-    key = (str(dev), tuple(types), mass_mode)
+    if model == "kombinirani" and mass_mode != "standard":
+        raise ValueError("blago osjetljivi rezim postoji samo za odvojeni model")
+    MS = models_for(model)
+    key = (str(dev), tuple(types), mass_mode, model)
     if key in _CACHE:
         return _CACHE[key]
     M = {}
     for t in types:
-        m2, _, ck = load_checkpoint(str(MODELS[t]["stage2"]), dev)
+        m2, _, ck = load_checkpoint(str(MS[t]["stage2"]), dev)
         m2._crop = ck.get("crop", 512); m2._channels = ck.get("in_channels", 1)
-        M[t] = {"cfg": json.loads((MODELS[t]["stage2"].parent / "clinical_config.json").read_text()),
-                "m1": load_checkpoint(str(MODELS[t]["stage1"]), dev)[0], "m2": m2}
+        M[t] = {"cfg": json.loads(config_path(t, model).read_text()),
+                "m1": load_checkpoint(str(MS[t]["stage1"]), dev)[0], "m2": m2}
     if "mass" in types and mass_mode == "blago_osjetljivi":
         import torch
         import cbis_candcls as CC
@@ -128,12 +157,12 @@ def paste(canvas, prob, box, sy, sx):
         canvas[cy0:cy1, cx0:cx1] = np.maximum(canvas[cy0:cy1, cx0:cx1], pr[cy0 - hy0:cy1 - hy0, cx0 - hx0:cx1 - hx0])
 
 
-def analyze_image(raw, dev, types=("mass", "calc"), mass_mode="standard", amp=None):
+def analyze_image(raw, dev, types=("mass", "calc"), mass_mode="standard", amp=None, model="odvojeni"):
     """Jedan snimak -> po vrsti: canvas (vjerovatnoca faze 2 na HiRes mrezi), maska, logiti, dodatni kandidati."""
     from patch_dataset import predict_tta
     from stage2 import components, crop_box, side_for, make_input, CROP
     from stage2_eval import two_stage, stage2_crop
-    M = load_models(dev, types, mass_mode); hires, native, native_raw = preprocess(raw); out = {"hires": hires}
+    M = load_models(dev, types, mass_mode, model); hires, native, native_raw = preprocess(raw); out = {"hires": hires}
     for t in types:
         c, m1, m2 = M[t]["cfg"], M[t]["m1"], M[t]["m2"]
         seg1, cls1 = predict_tta(m1, hires, device=dev, amp_dtype=amp); pm = quant(seg1)
@@ -164,9 +193,9 @@ def analyze_image(raw, dev, types=("mass", "calc"), mass_mode="standard", amp=No
     return out
 
 
-def breast_report(per_image, types, mode="skrining", dev=None, mass_mode="standard"):
+def breast_report(per_image, types, mode="skrining", dev=None, mass_mode="standard", model="odvojeni"):
     """per_image: lista (side, rezultat analyze_image) -> klasifikacija po dojci sa pragovima sa val."""
-    M = load_models(dev, types, mass_mode); rep = {}
+    M = load_models(dev, types, mass_mode, model); rep = {}
     for side in sorted({s for s, _ in per_image}):
         rep[side] = {}
         for t in types:
@@ -183,6 +212,7 @@ def main():
     p.add_argument("--types", nargs="+", choices=list(MODELS), default=list(MODELS))
     p.add_argument("--mode", choices=["skrining", "balansiran"], default="skrining")
     p.add_argument("--mass-mode", choices=MASS_MODES, default="standard")
+    p.add_argument("--model", choices=MODEL_SETS, default="odvojeni")
     a = p.parse_args()
     files = [Path(f) for f in a.dicoms] + (sorted(Path(a.dir).rglob("*.dcm")) if a.dir else [])
     if not files:
@@ -192,18 +222,20 @@ def main():
     images, per = [], []
     for f in files:
         raw, ds = load_dicom(f); side, view = side_and_view(f, ds)
-        res = analyze_image(raw, dev, a.types, a.mass_mode, amp); per.append((side, res))
+        res = analyze_image(raw, dev, a.types, a.mass_mode, amp, a.model); per.append((side, res))
         ov = cv2.cvtColor(res["hires"], cv2.COLOR_GRAY2BGR); rec = {"name": f"{side}_{view}", "file": str(f), "side": side, "view": view}
         for t in a.types:
             r = res[t]; cnts, _ = cv2.findContours(r["mask"], cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-            cv2.drawContours(ov, cnts, -1, MODELS[t]["boja"], 3)
+            cv2.drawContours(ov, cnts, -1, models_for(a.model)[t]["boja"], 3)
             cv2.imwrite(str(out / f"{rec['name']}_{t}_mask.png"), r["mask"] * 255)
             rec[t] = {"found": bool(r["mask"].any()), "n_regions": len(cnts), "stage2_confidence": round(r["conf"], 3),
                       "malignancy_logit": round(r["logit"], 4), "malignancy_score": round(sig(r["logit"]), 3),
                       "dodatni_kandidati(blago_osjetljivi)": r["extra"]}
         cv2.imwrite(str(out / f"{rec['name']}_overlay.png"), ov); images.append(rec)
-    report = {"mode": a.mode, "mass_mode": a.mass_mode, "sistem": {t: MODELS[t]["sistem"] for t in a.types},
-              "limitations": LIMITS, "images": images, "breasts": breast_report(per, a.types, a.mode, dev, a.mass_mode)}
+    report = {"mode": a.mode, "mass_mode": a.mass_mode, "model": a.model, "sistem": {t: models_for(a.model)[t]["sistem"] for t in a.types},
+              "limitations": LIMITS, "images": images, "breasts": breast_report(per, a.types, a.mode, dev, a.mass_mode, a.model)}
+    if a.model == "kombinirani":
+        report["kombinirani_test(CBIS)"] = MIX_TEST
     if a.mass_mode == "blago_osjetljivi":
         report["blago_osjetljivi_test(CBIS)"] = SENS_MASS["test"]
     (out / "izvjestaj.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")

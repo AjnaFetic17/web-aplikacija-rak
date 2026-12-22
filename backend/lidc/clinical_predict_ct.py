@@ -60,6 +60,14 @@ MAL_MODEL_2D = HERE / "runs" / "malig2d" / "ct_v4_best.pth"
 MAL_KOMB = HERE / "runs" / "malig2d" / "kombinacija_ct_v5.json"
 MAL_EVAL = MAL_KOMB
 MAL_SAZETAK = HERE / "runs" / "nodule_bm" / "sazetak_v5.json"
+# KOMBINIRANI model (22.12.2026, vlasnica: kombinovani model u web aplikaciji): detekcija ista, malignost nadjenih
+# nodula iz MIX v4 (jedan model za dojku i pluca, 3 kanala) istim postupkom kao evaluacija (mix3_eval.py ct ->
+# lidc_full_crops.det_logits: isjecak 162 px, presjeci z-2..z+2, flip TTA); pragovi sa val (ct_test_mix4.json),
+# rezultat na nadjenim test nodulima iz sazetak_mix4.json. U radu NIJE usvojen (H4; AUC 0,845 prema 0,907 za v5).
+MIX_MODEL = HERE / "runs" / "mix_v4" / "best.pth"
+MIX_CT = HERE / "runs" / "nodule_bm" / "ct_test_mix4.json"
+MIX_SAZETAK = HERE / "runs" / "nodule_bm" / "sazetak_mix4.json"
+MODEL_SETS = ("odvojeni", "kombinirani")
 MAL_UPOZORENJE = ("Procjena malignosti uglavnom prati velicinu nodula; AUC {auc:.2f} na pronadjenim nodulima (LIDC test, "
                   "{n} nodula); ocjena radiologa, ne patohistologija.")
 
@@ -204,6 +212,26 @@ def mal_model(dev):
     return _MAL[str(dev)]
 
 
+def mix_model(dev):
+    k = ("mix", str(dev))
+    if k not in _MAL:
+        import train_lidc as L
+        ck = torch.load(MIX_MODEL, map_location="cpu", weights_only=False)
+        m = L.build(ck["channels"]); m.load_state_dict(ck["model"]); m.to(dev).eval()
+        j = json.loads(MIX_CT.read_text()); sz = json.loads(MIX_SAZETAK.read_text())["ct"]["standardni"]
+        _MAL[k] = (m, ck["channels"], j["thr_mal(val)"], sz["point"]["auc_det"], sz["nadjenih_nodula_sa_oznakom"])
+    return _MAL[k]
+
+
+@torch.no_grad()
+def mix_logit(m, ch, vol, zyx, dev):
+    """Isto kao lidc_full_crops.det_logits (evaluacija MIX v4 na nalazima CT sistema)."""
+    import lidc_full_crops as F
+    z, y, x = zyx
+    zs = range(max(0, z - F.ZK), min(vol.shape[0], z + F.ZK + 1))
+    return float(np.mean(F.predict_crops(m, F._slices(vol, zs, F.fixed(y, x), ch), dev)[1]))
+
+
 @torch.no_grad()
 def mal_logits(m, iso, pts, dev, C=48):
     """Isto kao malig_3d.score: kocka 48 mm (iso 1 mm) oko tacke, prozor T.window, prosjek original + 3 flipa."""
@@ -215,7 +243,7 @@ def mal_logits(m, iso, pts, dev, C=48):
     return out
 
 
-def analyze(vol, ps, ss, zs, meta, mode, dev, out, save_cands=False):
+def analyze(vol, ps, ss, zs, meta, mode, dev, out, save_cands=False, model="odvojeni"):
     """Cijeli sistem nad ucitanom serijom; pise PNG-ove i izvjestaj u out. Vraca (izvjestaj, redovi, tekst)."""
     import cv2
     t0 = time.time(); out = Path(out); out.mkdir(parents=True, exist_ok=True)
@@ -236,16 +264,24 @@ def analyze(vol, ps, ss, zs, meta, mode, dev, out, save_cands=False):
             d, t_loc, p_det = size_at(prob, (z, y, x))
             found.append({"z": z, "y": y, "x": x, "logit": float(s_), "prob": float(1 / (1 + np.exp(-s_))),
                           "diameter_mm": d, "thr_loc": t_loc, "p_detektor": p_det})
-    mm, mthr, mauc, mn, m2, kb = mal_model(dev)
-    l3 = mal_logits(mm, iso, [(n["z"], n["y"], n["x"]) for n in found], dev)
-    import malig_2d as M2
     mls, vox = [], []
-    for n, a3 in zip(found, l3):                     # originalni vokseli kao u evaluaciji: round(iso / f + pomak tijela)
-        zv, yv, xv = (int(round(n[k] / f[i] + box[i].start)) for i, k in enumerate(("z", "y", "x")))
-        crops = [M2.crop_box_img(M2.slice_img(vol, zz, "ct"), M2.fixed_box(yv, xv))
-                 for zz in range(max(0, zv - M2.ZK), min(vol.shape[0], zv + M2.ZK + 1))]
-        a2 = M2.logit_of(m2, crops, dev); vox.append([zv, yv, xv])
-        mls.append(((a2 - kb["mu_2d"]) / kb["sd_2d"] + (a3 - kb["mu_3d"]) / kb["sd_3d"]) / 2)
+    if model == "kombinirani":
+        xm, ch, mthr, mauc, mn = mix_model(dev)
+        for n in found:
+            zv, yv, xv = (int(round(n[k] / f[i] + box[i].start)) for i, k in enumerate(("z", "y", "x")))
+            vox.append([zv, yv, xv]); mls.append(mix_logit(xm, ch, vol, (zv, yv, xv), dev))
+        mal_opis = f"kombinirani MIX v4 ({ch} kanala, isjecak 162 px, 5 presjeka); u radu nije usvojen (H4)"
+    else:
+        mm, mthr, mauc, mn, m2, kb = mal_model(dev)
+        l3 = mal_logits(mm, iso, [(n["z"], n["y"], n["x"]) for n in found], dev)
+        import malig_2d as M2
+        for n, a3 in zip(found, l3):                     # originalni vokseli kao u evaluaciji: round(iso / f + pomak tijela)
+            zv, yv, xv = (int(round(n[k] / f[i] + box[i].start)) for i, k in enumerate(("z", "y", "x")))
+            crops = [M2.crop_box_img(M2.slice_img(vol, zz, "ct"), M2.fixed_box(yv, xv))
+                     for zz in range(max(0, zv - M2.ZK), min(vol.shape[0], zv + M2.ZK + 1))]
+            a2 = M2.logit_of(m2, crops, dev); vox.append([zv, yv, xv])
+            mls.append(((a2 - kb["mu_2d"]) / kb["sd_2d"] + (a3 - kb["mu_3d"]) / kb["sd_3d"]) / 2)
+        mal_opis = "v5: z-prosjek 3D malig3d (kocka 48 mm) i 2D v4 (isjecak 162 px, 5 presjeka)"
     rows = []
     for k, (n, ml, vz) in enumerate(zip(found, mls, vox), 1):
         name, z0, cy, cx = draw(vol, prob, box, f, n, k, out)
@@ -260,10 +296,10 @@ def analyze(vol, ps, ss, zs, meta, mode, dev, out, save_cands=False):
     cv2.imwrite(str(out / "pregled.png"), mip)
     sistem = (f"3D UNet detektor {'+'.join(sorted(nets))} (original + okrenuto lijevo-desno), kandidati "
               f"komponente + maksimumi >= {S['peak_thr']}, faza 2 = prosjek {'+'.join(S['fset'])}, NMS {S['nms']} mm")
-    rep = {"serija": meta, "sistem": sistem, "rezim": mode, "prag_faze2(val)": thr,
+    rep = {"serija": meta, "sistem": sistem, "rezim": mode, "model": model, "prag_faze2(val)": thr,
            "ocekivano_na_LIDC_testu": {"osjetljivost": op["sens"], "lazni_nalazi_po_skenu": op["fp_per_scan"]},
            "tacaka_kandidata": len(rec["pts"]), "nodule": rows,
-           "malignost": {"model": "v5: z-prosjek 3D malig3d (kocka 48 mm) i 2D v4 (isjecak 162 px, 5 presjeka)", "prag_s90(val)": mthr["s90"], "prag_youden(val)": mthr["youden"],
+           "malignost": {"model": mal_opis, "prag_s90(val)": mthr["s90"], "prag_youden(val)": mthr["youden"],
                          "auc_na_nadjenim_nodulima(test)": mauc, "n_test": mn, "upozorenje": MAL_UPOZORENJE.format(auc=mauc, n=mn)}, "trajanje_s": round(time.time() - t0, 1),
            "ogranicenja": LIMITS}
     (out / "izvjestaj.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -287,9 +323,10 @@ def main():
     ap.add_argument("--mode", choices=list(MODES), default="standardni")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--save-cands", action="store_true", help="sacuvaj sve kandidate (za provjeru)")
+    ap.add_argument("--model", choices=MODEL_SETS, default="odvojeni")
     a = ap.parse_args()
     vol, ps, ss, zs, meta = load_series(a.folder)
-    _, _, txt = analyze(vol, ps, ss, zs, meta, a.mode, torch.device(a.device), a.out, a.save_cands)
+    _, _, txt = analyze(vol, ps, ss, zs, meta, a.mode, torch.device(a.device), a.out, a.save_cands, a.model)
     print(txt)
 
 

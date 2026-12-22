@@ -43,9 +43,14 @@ echo == instaliram pakete, prvi put traje par minuta
 :modeli
 "%VPY%" -c "%UVOZ%" || (echo !! paketi se ne mogu uvesti - pogledaj greske iznad & goto :greska)
 echo == provjera modela
-"%VPY%" preuzmi_modele.py --sta modeli --provjeri >nul && goto :server
-echo    neki modeli nedostaju - preuzimam ih, treba GitHub CLI i prijava
+"%VPY%" preuzmi_modele.py --sta modeli --provjeri >nul && goto :komb
+echo    neki modeli nedostaju - preuzimam ih
 "%VPY%" preuzmi_modele.py --sta modeli || goto :greska
+
+:komb
+"%VPY%" preuzmi_modele.py --sta kombinirani --provjeri >nul && goto :server
+echo    kombinovani model (MIX v4, ~0,2 GB) nedostaje - preuzimam ga
+"%VPY%" preuzmi_modele.py --sta kombinirani || echo    !! kombinovani model nije preuzet; aplikacija radi bez njega
 
 :server
 set "TORCH_HOME=%CD%\.torch"

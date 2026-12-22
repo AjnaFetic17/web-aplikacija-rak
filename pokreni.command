@@ -62,8 +62,12 @@ fi
 
 echo "== provjera modela"
 if ! ./.venv/bin/python preuzmi_modele.py --sta modeli --provjeri >/dev/null; then
-  echo "   neki modeli nedostaju — preuzimam ih (trebace GitHub CLI i prijava)"
+  echo "   neki modeli nedostaju — preuzimam ih"
   ./.venv/bin/python preuzmi_modele.py --sta modeli
+fi
+if ! ./.venv/bin/python preuzmi_modele.py --sta kombinirani --provjeri >/dev/null; then
+  echo "   kombinovani model (MIX v4, ~0,2 GB) nedostaje — preuzimam ga"
+  ./.venv/bin/python preuzmi_modele.py --sta kombinirani || echo "   !! kombinovani model nije preuzet; aplikacija radi bez njega"
 fi
 
 export TORCH_HOME="$PWD/.torch"      # ImageNet tezine iz repoa, bez skidanja sa interneta

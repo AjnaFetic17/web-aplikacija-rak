@@ -1,0 +1,33 @@
+{
+ "model": "MIX mix4 (3 kanala) epoha 30 (D:/Ajna/MIX2026/mix_v4)",
+ "thr_det(val)": {
+  "fp1_luna16": 1.5523033333333334,
+  "fp1_all": 1.5523033333333334,
+  "fp4_luna16": -0.21405466666666673,
+  "fp4_all": -0.21405466666666673,
+  "fp8_luna16": -1.4444176666666666,
+  "fp8_all": -1.4444176666666666
+ },
+ "thr_mal(val)": {
+  "youden": 2.7328125,
+  "s90": -2.2498046875
+ },
+ "izbor(val)": "a_samo_3d",
+ "val_auc_svi": {
+  "a_samo_3d": 0.9083261432269197,
+  "b_prosjek_z": 0.8877264883520276
+ },
+ "val_auc_citaca>=3": {
+  "a_samo_3d": 0.9571524966261808,
+  "b_prosjek_z": 0.9487179487179488
+ },
+ "val_n": 198,
+ "val_auc": 0.8199956859361518,
+ "val_stat": {
+  "mu_mix4": 0.8312422935408774,
+  "sd_mix4": 4.409624539667055,
+  "mu_3d": -1.3313595056533813,
+  "sd_3d": 5.483453273773193
+ },
+ "napomena": "kopija bez redova po detekciji (u originalu); aplikacija cita samo thr_mal(val)"
+}

@@ -1,6 +1,6 @@
 {
  "izdanje": "modeli-v1",
- "napomena": "Prilozi uz izdanja privatnog repoa; preuzima ih preuzmi_modele.py. Demo snimci nisu ovdje — oni su u repou, u demo/.",
+ "napomena": "Prilozi uz izdanja repoa; preuzima ih preuzmi_modele.py. Demo snimci nisu ovdje — oni su u repou, u demo/.",
  "fajlovi": [
   {
    "prilog": "runs__patch_mass_cosema__best_model.pth",
@@ -116,6 +116,24 @@
    "bajtova": 85281846,
    "sha256": "d69cf0b3ae6053289ea9f303e16da39df8284194edc68b53518202a2a0b0ccbe",
    "izdanje": "modeli-v2"
+  }
+ ],
+ "kombinirani": [
+  {
+   "prilog": "runs__mix_v4__best_model.pth",
+   "putanja": "runs/mix_v4/best_model.pth",
+   "bajtova": 105696377,
+   "sha256": "a4babb1529acce39858badb602c991bd2dd369baed7b26df94e09260b0943ce1",
+   "izdanje": "modeli-v3",
+   "napomena": "MIX v4, ulaz za mamografiju (faza 1 masa)"
+  },
+  {
+   "prilog": "backend__lidc__runs__mix_v4__best.pth",
+   "putanja": "backend/lidc/runs/mix_v4/best.pth",
+   "bajtova": 105689151,
+   "sha256": "1a49f174de72c16b69d9e422f83218cf9d702df77e5210a7bd9bd0f56bbf6cef",
+   "izdanje": "modeli-v3",
+   "napomena": "MIX v4, ulaz za CT (3 presjeka)"
   }
  ]
 }
