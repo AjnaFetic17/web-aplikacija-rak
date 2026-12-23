@@ -69,6 +69,10 @@ if ! ./.venv/bin/python preuzmi_modele.py --sta kombinirani --provjeri >/dev/nul
   echo "   kombinovani model (MIX v4, ~0,2 GB) nedostaje — preuzimam ga"
   ./.venv/bin/python preuzmi_modele.py --sta kombinirani || echo "   !! kombinovani model nije preuzet; aplikacija radi bez njega"
 fi
+if ! ./.venv/bin/python preuzmi_modele.py --sta osjetljivi --provjeri >/dev/null; then
+  echo "   modeli za blago osjetljivi rezim mase (~1,6 GB) nedostaju — preuzimam ih"
+  ./.venv/bin/python preuzmi_modele.py --sta osjetljivi || echo "   !! blago osjetljivi modeli nisu preuzeti; aplikacija radi bez tog rezima"
+fi
 
 export TORCH_HOME="$PWD/.torch"      # ImageNet tezine iz repoa, bez skidanja sa interneta
 export PYTHONDONTWRITEBYTECODE=1

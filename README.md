@@ -20,7 +20,7 @@ u gitu nego u prilozima uz izdanja repoa; skripta za pokretanje ih sama preuzme 
 pri prvom pokretanju.
 
 Oba sistema rade isto: **prvo pokretanje** napravi okruženje `.venv` i instalira pakete (par minuta,
-~1 GB), preuzme osnovne modele (~1,4 GB) i kombinovani model (~0,2 GB), digne server i otvori <http://127.0.0.1:5050> čim server
+~1 GB), preuzme osnovne modele (~1,4 GB), kombinovani model (~0,2 GB) i modele za blago osjetljivi režim (~1,6 GB), digne server i otvori <http://127.0.0.1:5050> čim server
 odgovori. **Svako sljedeće** pokretanje kreće za nekoliko sekundi. Server se gasi sa `Ctrl+C` u
 prozoru u kojem radi.
 
@@ -78,7 +78,7 @@ Ako Mac ne da pokrenuti skriptu (nepoznat razvijač): `chmod +x pokreni.command 
 
 ### Režim „Blago osjetljivi" (nije obavezan)
 
-Treba još ~1,6 GB modela. Preuzimaju se ručno, kad okruženje već postoji:
+Treba još ~1,6 GB modela. `pokreni.bat` / `pokreni.command` ih same preuzmu; ručno, kad okruženje već postoji:
 
 ```powershell
 .\.venv\Scripts\python preuzmi_modele.py --sta osjetljivi      # Windows
@@ -88,7 +88,7 @@ Treba još ~1,6 GB modela. Preuzimaju se ručno, kad okruženje već postoji:
 ./.venv/bin/python preuzmi_modele.py --sta osjetljivi            # macOS
 ```
 
-Bez njih aplikacija radi normalno, samo taj režim ne nudi.
+Bez njih aplikacija radi normalno; opcija „Blago osjetljivi“ se tada vidi posivljena, uz razlog.
 
 ### Kombinovani model (MIX v4)
 

@@ -203,3 +203,6 @@ html, body { margin: 0; min-height: 100%; background: var(--surface-app); color:
 }
 .scr__potvrda { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: 600; cursor: pointer; }
 .scr__potvrda input { width: 18px; height: 18px; accent-color: var(--brand-pink, currentColor); }
+
+/* opcija koja postoji, ali trenutno nije dostupna */
+.af-seg__opt--off, .af-seg__opt:disabled { opacity: .45; cursor: not-allowed; }

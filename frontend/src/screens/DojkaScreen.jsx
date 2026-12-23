@@ -134,10 +134,11 @@ export default function DojkaScreen({ modeli, apiState, health }) {
                 <div className="scr__field">
                   <span className="scr__label">Režim mase</span>
                   <SegmentedControl label="Režim mase" value={sensOk ? massMode : "standard"} onChange={setMassMode}
-                    options={sensOk ? MASS_MODES : [MASS_MODES[0]]} />
+                    options={sensOk ? MASS_MODES : [MASS_MODES[0], { ...MASS_MODES[1], disabled: true,
+                      title: komb ? "samo uz posebni model" : "modeli za ovaj režim nisu preuzeti" }]} />
                   <span className="scr__hint">{sensOk ? MASS_MODE_HINT[massMode]
                     : komb ? "Uz kombinovani model radi samo standardni režim mase (blago osjetljivi je validiran samo za posebni model)."
-                    : MASS_MODE_HINT.standard + " Blago osjetljivi režim nije dostupan: njegova četiri dodatna modela nisu na ovom računaru."}</span>
+                    : MASS_MODE_HINT.standard + " Blago osjetljivi nije dostupan jer njegovi modeli (~1,6 GB) nisu preuzeti: ponovo pokrenite pokreni.command / pokreni.bat (preuzme ih same) ili preuzmi_modele.py --sta osjetljivi, pa osvježite stranicu."}</span>
                 </div>
               ) : <p className="scr__hint">Režim mase se bira kad je uključena vrsta „Mase“ ili „Obje“.</p>}
             </div>

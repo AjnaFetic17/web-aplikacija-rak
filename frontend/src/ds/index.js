@@ -29,8 +29,9 @@ import React from "react";
         var on = o.value === p.value;
         return h("button", {
           key: o.value, type: "button", role: "radio", "aria-checked": on,
-          className: cx("af-seg__opt", on && "af-seg__opt--on"),
-          onClick: function () { if (p.onChange) p.onChange(o.value); }
+          className: cx("af-seg__opt", on && "af-seg__opt--on", o.disabled && "af-seg__opt--off"),
+          disabled: o.disabled || undefined, title: o.title,
+          onClick: function () { if (p.onChange && !o.disabled) p.onChange(o.value); }
         }, o.label);
       }));
   }

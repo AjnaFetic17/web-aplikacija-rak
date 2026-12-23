@@ -48,9 +48,14 @@ echo    neki modeli nedostaju - preuzimam ih
 "%VPY%" preuzmi_modele.py --sta modeli || goto :greska
 
 :komb
-"%VPY%" preuzmi_modele.py --sta kombinirani --provjeri >nul && goto :server
+"%VPY%" preuzmi_modele.py --sta kombinirani --provjeri >nul && goto :osj
 echo    kombinovani model (MIX v4, ~0,2 GB) nedostaje - preuzimam ga
 "%VPY%" preuzmi_modele.py --sta kombinirani || echo    !! kombinovani model nije preuzet; aplikacija radi bez njega
+
+:osj
+"%VPY%" preuzmi_modele.py --sta osjetljivi --provjeri >nul && goto :server
+echo    modeli za blago osjetljivi rezim mase (~1,6 GB) nedostaju - preuzimam ih
+"%VPY%" preuzmi_modele.py --sta osjetljivi || echo    !! blago osjetljivi modeli nisu preuzeti; aplikacija radi bez tog rezima
 
 :server
 set "TORCH_HOME=%CD%\.torch"
